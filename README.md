@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HAP Installments
 
-## Getting Started
+Official web application and marketing platform for **HAP Installments** — short-term monthly installment payment assistance for tuition and travel expenses in the Philippines.
 
-First, run the development server:
+## Overview
 
+HAP Installments helps Filipino students, parents, reviewees, homeowners, and travelers split large upcoming tuition, travel, home appliance, furniture, and gadget expenses into predictable 3 or 6-month repayment schedules. Funds are remitted directly to accredited school registrars, retail stores, airlines, and registered travel agencies, eliminating upfront cash strain and predatory micro-loan interest.
+
+- **Fixed Rate**: 3% monthly add-on rate.
+- **Financing Range**: ₱5,000 to ₱100,000 (₱1,000 increment).
+- **Core Repayment Options**: Option A (standard regular installments) and Option B (advance/upfront 1st month).
+- **Direct Vendor Remittance**: Payment is disbursed directly to universities, review centers, airlines, or travel agencies.
+
+## Getting started
+
+### Prerequisites
+- **Node.js**: `20.x` or later (LTS recommended)
+- **Package Manager**: `npm` (uses `package-lock.json`)
+
+### Installation
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/mark-ai-0420/hap-installments.git
+cd hap-installments
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the local development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000) (or the assigned port) in your browser.
 
-## Learn More
+### Verification and Quality Checks
+Before completing any changes, ensure all verification commands pass cleanly:
+```bash
+# Run ESLint check
+npm run lint
 
-To learn more about Next.js, take a look at the following resources:
+# Run full TypeScript compilation and static page generation build
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project context
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Detailed governance, product, and architecture documentation:
 
-## Deploy on Vercel
+- Product requirements: [`PRD.md`](PRD.md)
+- Agent instructions and co-working rules: [`AGENTS.md`](AGENTS.md)
+- System architecture and data flow: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- Design system and tokens: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)
+- Core user journeys and failure states: [`docs/UX_FLOWS.md`](docs/UX_FLOWS.md)
+- Architecture decision records: [`docs/adr/0001-template.md`](docs/adr/0001-template.md), [`docs/adr/0002-messenger-deep-link-and-webhook-roadmap.md`](docs/adr/0002-messenger-deep-link-and-webhook-roadmap.md)
+- Lending hub operations playbook: [`docs/OPERATIONS_PLAYBOOK.md`](docs/OPERATIONS_PLAYBOOK.md)
+- Facebook & Messenger integration plan: [`docs/FACEBOOK_MESSENGER_INTEGRATION_PLAN.md`](docs/FACEBOOK_MESSENGER_INTEGRATION_PLAN.md)
+- Operational checklists & rollback runbook: [`docs/PROCESS_CHECKLISTS.md`](docs/PROCESS_CHECKLISTS.md)
+- Cross-agent task handoffs: [`.agent-handoff.md`](.agent-handoff.md)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Support
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For inquiries, customer support, or application assessments:
+- **Direct Messenger Consultation**: [https://m.me/hap.installments](https://m.me/hap.installments)
+- **Facebook Official Page**: [https://www.facebook.com/hap.installments](https://www.facebook.com/hap.installments)

@@ -3,6 +3,12 @@ const nextConfig = {
   // Disable framework information disclosure in HTTP headers
   poweredByHeader: false,
 
+  // Serve static images directly without the /_next/image optimizer endpoint
+  // (defense-in-depth for static SVG assets)
+  images: {
+    unoptimized: true
+  },
+
   // Enforce security headers for the application
   async headers() {
     return [
@@ -19,7 +25,7 @@ const nextConfig = {
           },
           {
             key: 'X-XSS-Protection',
-            value: '1; mode=block'
+            value: '0'
           },
           {
             key: 'X-Frame-Options',

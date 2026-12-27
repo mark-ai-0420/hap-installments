@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "HAP Installments",
     short_name: "HAP",
-    description: "Short-term monthly installment plans for tuition and travel without hidden fees.",
+    description: "Short-term monthly installment plans for tuition, travel, home appliances, furniture, and gadgets without hidden fees.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAFAFA",

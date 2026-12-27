@@ -1,0 +1,57 @@
+[
+  {
+    "path": "universities/dlsu.svg",
+    "source": "https://raw.githubusercontent.com/elyraaa/UniWatch-PH/147ff832d8ff55e9dcb19260cf0b0ca8ecc6186a/public/assets/logos/dlsu.svg"
+  },
+  {
+    "path": "universities/feu.svg",
+    "source": "https://raw.githubusercontent.com/Ghousted/ApexTutor/f72a0c9de357f01e2dfd15ef73eaac6f73a3354e/public/logos/feu.svg"
+  },
+  {
+    "path": "universities/mapua.svg",
+    "source": "https://raw.githubusercontent.com/Ghousted/ApexTutor/f72a0c9de357f01e2dfd15ef73eaac6f73a3354e/public/logos/mapua.svg"
+  },
+  {
+    "path": "universities/up.svg",
+    "source": "https://raw.githubusercontent.com/benwhalley/universities-domains-list/7cdb9ac6eefb649c57ff4fdac3135f526d90739b/logos/up.edu.ph_shield.svg"
+  },
+  {
+    "path": "universities/lpu.svg",
+    "source": "https://raw.githubusercontent.com/kinitsZ/personal-portfolio/cd160c39853a08621729f63173774d462a3b0c7f/public/Seal_of_Lyceum_of_the_Philippines_University.svg"
+  },
+  {
+    "path": "universities/admu.svg",
+    "source": "https://raw.githubusercontent.com/benwhalley/universities-domains-list/7cdb9ac6eefb649c57ff4fdac3135f526d90739b/logos/ateneo.edu_shield.svg"
+  },
+  {
+    "path": "airlines/cebupacific.svg",
+    "source": "https://raw.githubusercontent.com/dovlatyanc/sky-track/712fb8a76bbb92fc5e19645237084fb6db59ebe5/public/logos/cebu-pacific-air.svg",
+    "note": "Standalone cyan/green bird on a yellow square, used to retain recognition at badge size."
+  },
+  {
+    "path": "airlines/pal.svg",
+    "source": "https://raw.githubusercontent.com/Zellith/arsenia-balinario-website/db754672a629f879d23231f9344f21e158fae94a/public/airlines/philippine-airlines.svg",
+    "note": "Original sail/sun symbol retained; wordmark paths removed and viewBox tightened for recognition at badge size. Shape/color paths unchanged."
+  },
+  {
+    "path": "airlines/airasia.svg",
+    "source": "https://raw.githubusercontent.com/detain/svg-logos/b02ee1ac30c7ff4757278337c95588b01ed0954b/svg/a/airasia.svg",
+    "note": "Classic red-circle script mark requested in the handoff; owner should confirm desired brand version."
+  },
+  {
+    "path": "travel/agoda.svg",
+    "source": "https://raw.githubusercontent.com/callipygiandude/spaceweb-backend/5505925469c2c3897b60c8bd7f62157ae2cfbdf5/data/brand/agoda_clr.svg"
+  },
+  {
+    "path": "travel/booking.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/bookingdotcom.svg"
+  },
+  {
+    "path": "travel/klook.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/klook.svg"
+  },
+  {
+    "path": "travel/tripcom.svg",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/tripdotcom.svg"
+  }
+]

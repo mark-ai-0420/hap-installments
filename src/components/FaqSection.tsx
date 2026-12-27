@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, HelpCircle, MessageSquare, ArrowRight } from "lucide-react";
+import { ChevronDown, MessageSquare, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buildMessengerUrl } from "@/lib/messenger";
 
 interface FaqItem {
   question: string;
@@ -13,12 +14,17 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Do you release cash directly to clients?",
     answer:
-      "No. HAP Installments is strictly a direct vendor payment service. We remit payments directly to your accredited school registrar, college cashier, or registered travel agency. We do not offer cash loans.",
+      "No. We never release cash loans. We pay your accredited school registrar, retail store, or travel agency directly.",
   },
   {
     question: "What are the requirements to apply?",
     answer:
-      "The requirements are simple: (1) One valid government-issued ID, and (2) An official school assessment form / Statement of Account or official travel booking quotation. No credit card required.",
+      "Just two items: one valid government ID and an official school assessment, store quote/invoice, or travel quotation. No credit card needed.",
+  },
+  {
+    question: "Are there hidden charges or late fees?",
+    answer:
+      "No hidden charges. The fixed rate is 3% per month on the original amount financed. Under Option B, the Day 0 one-time 3% service fee is included in Total Cash Out. A 3-day grace period applies before a flat ₱300 late fee, with no compounding daily interest.",
   },
   {
     question: "How fast is the verification and approval process?",
@@ -36,9 +42,9 @@ const FAQ_ITEMS: FaqItem[] = [
       "Yes. You can settle your remaining balance early at any time with zero pre-termination penalties.",
   },
   {
-    question: "Can I finance tuition or travel from any school or agency?",
+    question: "Can I finance tuition, appliances, gadgets, or travel from any school or store?",
     answer:
-      "Yes, provided the university, college, review center, airline, or travel agency can issue an official assessment or quotation and accept direct bank or merchant payment.",
+      "Yes, provided the university, college, review center, retail store, airline, or travel agency can issue an official assessment, invoice, or quotation and accept direct bank or merchant payment.",
   },
 ];
 
@@ -53,111 +59,99 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="py-20 md:py-32 bg-[#FAFAFA] border-b border-slate-200/60 relative"
+      className="py-20 md:py-28 bg-surface-bg border-b border-surface-line"
     >
-      <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
-        {/* Section Header */}
-        <div className="text-center mb-12 md:mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0F7FB] border border-[#66B3D6]/30 text-xs font-bold uppercase tracking-wider text-[#1F6F94] mb-4">
-            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Frequently Asked Questions</span>
-          </div>
-          <h2
-            id="faq-heading"
-            className="text-3xl sm:text-4xl md:text-5xl font-black text-[#1E2326] tracking-tight mb-4 text-balance"
-          >
-            Clear answers to common questions
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal text-balance max-w-2xl mx-auto">
-            Everything you need to know about our direct disbursement model, document requirements, and installment policies.
-          </p>
-        </div>
+      <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
+        <div className="grid lg:grid-cols-[0.82fr_1.18fr] gap-12 lg:gap-16 items-start">
+          {/* Sticky Editorial Left Column */}
+          <div className="lg:sticky lg:top-28">
+            <h2
+              id="faq-heading"
+              className="font-display text-3xl sm:text-4xl md:text-[2.6rem] font-semibold text-brand-charcoal-dark tracking-[-0.02em] leading-[1.12]"
+            >
+              Common questions, answered plainly
+            </h2>
+            <p className="mt-4 text-base text-brand-charcoal-muted leading-relaxed max-w-md">
+              Straight answers about direct payments, documents, fees, and repayment schedules.
+            </p>
 
-        {/* Accordion List */}
-        <div className="space-y-4" role="presentation">
-          {FAQ_ITEMS.map((item, index) => {
-            const isOpen = openIndex === index;
-            const triggerId = `faq-trigger-${index}`;
-            const panelId = `faq-panel-${index}`;
-
-            return (
-              <div
-                key={index}
-                className={`rounded-2xl sm:rounded-3xl border transition-all duration-200 motion-reduce:transition-none ${
-                  isOpen
-                    ? "bg-white border-[#1F6F94]/40 shadow-xs ring-1 ring-[#1F6F94]/15"
-                    : "bg-white border-slate-200/90 shadow-2xs hover:border-slate-300"
-                }`}
+            <div className="mt-8 pt-6 border-t border-surface-line">
+              <p className="text-sm font-semibold text-brand-charcoal-dark">
+                Have a specific assessment or quote?
+              </p>
+              <p className="mt-1 text-sm text-brand-charcoal-muted leading-relaxed">
+                Send it on Messenger and we will reply with a clear sample schedule.
+              </p>
+              <Button
+                asChild
+                className="mt-5 bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-5 h-11 min-h-[44px] text-sm font-semibold shadow-sm transition-colors motion-reduce:transition-none"
               >
-                <h3>
-                  <button
-                    id={triggerId}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => toggleItem(index)}
-                    className="w-full text-left p-5 sm:p-6 md:p-7 flex items-center justify-between gap-4 rounded-2xl sm:rounded-3xl group focus-visible:outline-2 focus-visible:outline-[#1F6F94] focus-visible:outline-offset-2 min-h-[48px]"
-                  >
-                    <span className="text-base sm:text-lg font-bold text-[#1E2326] group-hover:text-[#1F6F94] transition-colors motion-reduce:transition-none">
-                      {item.question}
-                    </span>
-                    <span
-                      className={`flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none ${
-                        isOpen
-                          ? "bg-[#1F6F94] text-white rotate-180"
-                          : "bg-slate-100 text-slate-600 group-hover:bg-slate-200/80"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />
-                    </span>
-                  </button>
-                </h3>
-
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
+                <a
+                  href={buildMessengerUrl("faq_cta")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2"
                 >
-                  <div className="overflow-hidden">
-                    <div className="px-5 sm:px-6 md:px-7 pb-6 sm:pb-7 pt-1 border-t border-slate-100 text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-                      {item.answer}
+                  <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                  <span>Ask About My Bill</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Column — Clean Hairline Accordion Ledger */}
+          <div className="border-t border-brand-charcoal-dark/25 divide-y divide-surface-line">
+            {FAQ_ITEMS.map((item, index) => {
+              const isOpen = openIndex === index;
+              const triggerId = `faq-trigger-${index}`;
+              const panelId = `faq-panel-${index}`;
+
+              return (
+                <div key={item.question}>
+                  <h3>
+                    <button
+                      id={triggerId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => toggleItem(index)}
+                      className="w-full text-left py-5 sm:py-6 flex items-center justify-between gap-4 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-bg rounded-md min-h-[52px]"
+                    >
+                      <span className="font-display text-xl sm:text-[1.35rem] font-medium text-brand-charcoal-dark group-hover:text-brand-accent transition-colors leading-snug motion-reduce:transition-none">
+                        {item.question}
+                      </span>
+                      <span
+                        className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 motion-reduce:transition-none ${
+                          isOpen
+                            ? "bg-brand-accent text-white rotate-180"
+                            : "bg-surface-well text-brand-charcoal group-hover:bg-surface-line"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </span>
+                    </button>
+                  </h3>
+
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${
+                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-6 pr-6 text-base text-brand-charcoal-muted leading-relaxed max-w-[62ch]">
+                        {item.answer}
+                      </p>
                     </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Supplementary Support Callout */}
-        <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-          <div>
-            <h4 className="text-lg font-bold text-[#1E2326] mb-1">
-              Have a specific question about your assessment?
-            </h4>
-            <p className="text-sm text-slate-600 font-normal">
-              Our team reviews documents and provides custom repayment schedules directly on Messenger.
-            </p>
+              );
+            })}
           </div>
-          <Button
-            asChild
-            className="flex-shrink-0 bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-6 py-2.5 min-h-[44px] font-semibold shadow-xs transition-all duration-300 hover:shadow-md motion-reduce:transition-none motion-reduce:transform-none"
-          >
-            <a
-              href="https://www.facebook.com/hap.installments"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2"
-            >
-              <MessageSquare className="w-4 h-4" aria-hidden="true" />
-              <span>Ask on Messenger</span>
-              <ArrowRight className="w-4 h-4 ml-0.5" aria-hidden="true" />
-            </a>
-          </Button>
         </div>
       </div>
     </section>
