@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://hapinstallments.com";
+  const baseUrl = "https://hap-installments.vercel.app";
   const currentDate = new Date();
 
   return [

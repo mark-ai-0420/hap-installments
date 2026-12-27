@@ -2,22 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoLink } from "@/components/LogoLink";
 import { Button } from "@/components/ui/button";
+import { FACEBOOK_PAGE_URL, buildMessengerUrl } from "@/lib/messenger";
 
 export const metadata: Metadata = {
     title: "Terms of Service",
     description:
-        "HAP Installments Terms of Service — understand the terms governing our installment plans for tuition and travel.",
+        "HAP Installments Terms of Service — understand the terms governing our installment plans for tuition, travel, home appliances, furniture, and gadgets.",
 };
 
 export default function TermsOfServicePage() {
     return (
-        <div className="flex flex-col min-h-screen font-sans text-slate-800 bg-[#FAFAFA]">
+        <div className="flex flex-col min-h-screen font-sans text-brand-charcoal bg-surface-bg">
             {/* Navigation */}
-            <nav className="sticky top-0 z-50 w-full border-b border-slate-200/60 bg-white/70 backdrop-blur-xl">
+            <nav className="sticky top-0 z-50 w-full border-b border-surface-line bg-surface-bg/92 backdrop-blur-md">
                 <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-                    <LogoLink className="transition-opacity hover:opacity-90" />
-                    <Button asChild className="bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-6 py-2.5 min-h-[44px] shadow-sm transition-all duration-300 hover:shadow-md motion-reduce:transition-none motion-reduce:transform-none">
-                        <a href="https://www.facebook.com/hap.installments" target="_blank" rel="noopener noreferrer">
+                    <LogoLink className="transition-opacity hover:opacity-85" />
+                    <Button asChild className="bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-6 py-2.5 min-h-[44px] shadow-sm transition-colors motion-reduce:transition-none">
+                        <a href={buildMessengerUrl("terms_nav")} target="_blank" rel="noopener noreferrer">
                             Inquire on Messenger
                         </a>
                     </Button>
@@ -26,10 +27,10 @@ export default function TermsOfServicePage() {
 
             <main className="flex-1">
                 <div className="container mx-auto px-6 py-16 md:py-24 max-w-3xl">
-                    <h1 className="text-4xl md:text-5xl font-black text-[#3D454A] tracking-tight mb-4">
+                    <h1 className="font-display text-4xl md:text-5xl font-semibold text-brand-charcoal-dark tracking-[-0.02em] mb-4">
                         Terms of Service
                     </h1>
-                    <p className="text-slate-500 font-medium mb-6 text-lg">Last updated: February 2026</p>
+                    <p className="text-slate-500 font-medium mb-6 text-lg">Last updated: December 2026</p>
                     <p className="text-slate-600 leading-relaxed mb-12 text-lg">
                         By using HAP Installments, you agree to the following Terms of Service. Please read them carefully before proceeding.
                     </p>
@@ -38,11 +39,11 @@ export default function TermsOfServicePage() {
                         <section>
                             <h2 className="text-2xl font-bold text-[#3D454A] mb-4">1. Nature of the Service</h2>
                             <p className="mb-3">
-                                HAP Installments provides short-term installment-based payment assistance for specific expenses such as tuition fees and travel bookings.
+                                HAP Installments provides short-term installment-based payment assistance for specific expenses such as tuition fees, travel bookings, home appliances, furniture, and gadgets.
                             </p>
                             <ul className="list-disc list-inside space-y-2 pl-2">
                                 <li>HAP Installments is not a bank, financing company, or licensed lending institution.</li>
-                                <li>We do not offer cash loans. Payments are made directly to schools or vendors, not to clients.</li>
+                                <li>We do not offer cash loans. Payments are made directly to schools, accredited retail stores, or vendors, not to clients.</li>
                             </ul>
                         </section>
 
@@ -135,10 +136,10 @@ export default function TermsOfServicePage() {
                             <p>
                                 For questions regarding these Terms of Service, please contact us through our{" "}
                                 <a
-                                    href="https://www.facebook.com/hap.installments"
+                                    href={FACEBOOK_PAGE_URL}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[#66B3D6] hover:underline font-semibold"
+                                    className="text-brand-accent hover:text-brand-accent-hover hover:underline font-semibold"
                                 >
                                     official Facebook Page
                                 </a>
@@ -148,19 +149,19 @@ export default function TermsOfServicePage() {
                     </div>
 
                     <div className="mt-16 pt-8 border-t border-slate-200">
-                        <Link href="/" className="text-[#66B3D6] hover:underline font-semibold text-sm">
+                        <Link href="/" className="text-brand-accent hover:text-brand-accent-hover hover:underline font-semibold text-sm inline-flex items-center min-h-[44px]">
                             ← Back to Home
                         </Link>
                     </div>
                 </div>
             </main>
 
-            <footer className="bg-[#1E2326] text-slate-400 py-10">
-                <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm opacity-60 font-medium">
-                    <p>© {new Date().getFullYear()} HAP Installments. All rights reserved.</p>
+            <footer className="bg-brand-charcoal-dark text-slate-300 py-10">
+                <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm font-medium">
+                    <p className="text-slate-300">© {new Date().getFullYear()} HAP Installments. All rights reserved.</p>
                     <div className="flex gap-8">
-                        <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
-                        <Link href="/terms-of-service" className="hover:text-white transition-colors">Terms of Service</Link>
+                        <Link href="/privacy-policy" className="min-h-[44px] inline-flex items-center text-slate-300 hover:text-white transition-colors">Privacy Policy</Link>
+                        <Link href="/terms-of-service" className="min-h-[44px] inline-flex items-center text-slate-300 hover:text-white transition-colors">Terms of Service</Link>
                     </div>
                 </div>
             </footer>

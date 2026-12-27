@@ -4,6 +4,8 @@ import { useState } from "react";
 import {
   GraduationCap,
   Award,
+  ShoppingBag,
+  Smartphone,
   Plane,
   Building2,
   CheckCircle2,
@@ -12,10 +14,10 @@ import {
   RotateCcw,
   ExternalLink,
   FileCheck,
-  ShieldCheck,
   HelpCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buildMessengerUrl } from "@/lib/messenger";
 
 interface ExpenseOption {
   id: string;
@@ -36,6 +38,18 @@ const EXPENSE_OPTIONS: ExpenseOption[] = [
     title: "Board Review / Certification",
     subtitle: "Licensure examination review centers and professional training",
     icon: Award,
+  },
+  {
+    id: "appliances-furniture",
+    title: "Home Appliances & Furniture",
+    subtitle: "Brand-new air conditioners, refrigerators, cabinets, and home essentials",
+    icon: ShoppingBag,
+  },
+  {
+    id: "gadgets-tech",
+    title: "Gadgets, Phones & Laptops",
+    subtitle: "Smartphones, tablets, and laptops for school or work from accredited stores",
+    icon: Smartphone,
   },
   {
     id: "flights",
@@ -80,24 +94,19 @@ export function EligibilityChecker() {
     <section
       id="eligibility"
       aria-labelledby="eligibility-heading"
-      className="py-16 sm:py-24 bg-white border-t border-slate-100"
+      className="tabular-nums py-20 md:py-28 bg-white border-b border-surface-line"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-100 mb-4 text-xs font-bold uppercase tracking-wider text-[#1F6F94]">
-            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-            <span>Instant Pre-Qualification</span>
-          </div>
           <h2
             id="eligibility-heading"
-            className="text-3xl sm:text-4xl md:text-5xl font-black text-[#3D454A] tracking-tight mb-4 text-balance"
+            className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-semibold text-brand-charcoal-dark tracking-[-0.02em] leading-[1.12] mb-4"
           >
-            Check Your Eligibility in 15 Seconds
+            Check your eligibility in 15 seconds
           </h2>
-          <p className="text-base sm:text-lg text-slate-600 font-normal leading-relaxed text-balance">
-            Answer two quick questions to confirm if your expense is ready for
-            direct vendor payment through HAP Installments.
+          <p className="text-base sm:text-lg text-brand-charcoal-muted leading-relaxed">
+            Answer two quick questions to see what to send before messaging us.
           </p>
         </div>
 
@@ -111,21 +120,21 @@ export function EligibilityChecker() {
               <span
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors motion-reduce:transition-none ${
                   step === 1
-                    ? "bg-[#1F6F94] text-white ring-4 ring-[#1F6F94]/15"
+                    ? "bg-brand-accent text-white ring-4 ring-brand-accent/15"
                     : step > 1
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
                 {step > 1 ? "✓" : "1"}
               </span>
               <span
-                className={step === 1 ? "font-bold text-[#1E2326]" : "text-slate-600"}
+                className={step === 1 ? "font-bold text-brand-charcoal-dark" : "text-slate-600"}
               >
                 Expense Type
               </span>
             </li>
-            <div
+            <li
               className={`flex-1 h-0.5 mx-3 sm:mx-4 transition-colors motion-reduce:transition-none ${
                 step >= 2 ? "bg-emerald-500" : "bg-slate-200"
               }`}
@@ -135,23 +144,23 @@ export function EligibilityChecker() {
               <span
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors motion-reduce:transition-none ${
                   step === 2
-                    ? "bg-[#1F6F94] text-white ring-4 ring-[#1F6F94]/15"
+                    ? "bg-brand-accent text-white ring-4 ring-brand-accent/15"
                     : step > 2
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-emerald-700 text-white"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
                 {step > 2 ? "✓" : "2"}
               </span>
               <span
-                className={step === 2 ? "font-bold text-[#1E2326]" : "text-slate-600"}
+                className={step === 2 ? "font-bold text-brand-charcoal-dark" : "text-slate-600"}
               >
                 Quotation
               </span>
             </li>
-            <div
+            <li
               className={`flex-1 h-0.5 mx-3 sm:mx-4 transition-colors motion-reduce:transition-none ${
-                step === 3 ? "bg-[#1F6F94]" : "bg-slate-200"
+                step === 3 ? "bg-brand-accent" : "bg-slate-200"
               }`}
               aria-hidden="true"
             />
@@ -159,14 +168,14 @@ export function EligibilityChecker() {
               <span
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors motion-reduce:transition-none ${
                   step === 3
-                    ? "bg-[#1F6F94] text-white ring-4 ring-[#1F6F94]/15"
+                    ? "bg-brand-accent text-white ring-4 ring-brand-accent/15"
                     : "bg-slate-100 text-slate-600"
                 }`}
               >
                 3
               </span>
               <span
-                className={step === 3 ? "font-bold text-[#1E2326]" : "text-slate-600"}
+                className={step === 3 ? "font-bold text-brand-charcoal-dark" : "text-slate-600"}
               >
                 Result
               </span>
@@ -174,16 +183,16 @@ export function EligibilityChecker() {
           </ol>
         </nav>
 
-        {/* Interactive Card Surface */}
-        <div className="rounded-3xl border border-slate-200/90 bg-[#FAFAFA] p-6 sm:p-10 shadow-xs">
+        {/* Interactive Surface */}
+        <div className="rounded-2xl border border-surface-line bg-surface-bg p-6 sm:p-10">
           {/* STEP 1 */}
           {step === 1 && (
             <fieldset>
-              <legend className="text-xl sm:text-2xl font-bold text-[#3D454A] tracking-tight mb-2">
-                What expense do you want to finance?
+              <legend className="text-xl sm:text-2xl font-bold text-brand-charcoal tracking-tight mb-2">
+                What do you need to pay?
               </legend>
               <p className="text-sm sm:text-base text-slate-600 mb-6 font-normal">
-                Select the category of the upcoming fee or booking.
+                Pick the option that best matches your bill or booking.
               </p>
 
               <div
@@ -202,16 +211,16 @@ export function EligibilityChecker() {
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => handleSelectExpense(option.id)}
-                      className={`flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F94] focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                      className={`flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
                         isSelected
-                          ? "bg-white border-[#1F6F94] shadow-sm ring-1 ring-[#1F6F94]"
+                          ? "bg-white border-brand-accent shadow-sm ring-1 ring-brand-accent"
                           : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70"
                       }`}
                     >
                       <div
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors motion-reduce:transition-none ${
                           isSelected
-                            ? "bg-blue-50 text-[#1F6F94]"
+                            ? "bg-blue-50 text-brand-accent"
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >
@@ -219,13 +228,13 @@ export function EligibilityChecker() {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <p className="text-base font-bold text-[#1E2326]">
+                          <p className="text-base font-bold text-brand-charcoal-dark">
                             {option.title}
                           </p>
                           <span
                             className={`h-4 w-4 rounded-full border flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? "border-[#1F6F94] bg-[#1F6F94]"
+                                ? "border-brand-accent bg-brand-accent"
                                 : "border-slate-300 bg-white"
                             }`}
                             aria-hidden="true"
@@ -249,7 +258,7 @@ export function EligibilityChecker() {
                   type="button"
                   disabled={!selectedExpense}
                   onClick={() => setStep(2)}
-                  className="w-full sm:w-auto bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-8 py-3 min-h-[48px] font-semibold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 motion-reduce:transition-none"
+                  className="w-full sm:w-auto h-auto whitespace-normal bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-8 py-3 min-h-[48px] font-semibold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 motion-reduce:transition-none"
                 >
                   <span>Continue to Step 2</span>
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
@@ -261,12 +270,11 @@ export function EligibilityChecker() {
           {/* STEP 2 */}
           {step === 2 && (
             <fieldset>
-              <legend className="text-xl sm:text-2xl font-bold text-[#3D454A] tracking-tight mb-2">
+              <legend className="text-xl sm:text-2xl font-bold text-brand-charcoal tracking-tight mb-2">
                 Do you have your bill or quotation?
               </legend>
               <p className="text-sm sm:text-base text-slate-600 mb-6 font-normal">
-                HAP Installments remits disbursements directly to schools and
-                registered agencies based on an official statement.
+                We pay schools, accredited stores, and travel agencies directly using your official bill or quote.
               </p>
 
               <div
@@ -280,9 +288,9 @@ export function EligibilityChecker() {
                   role="radio"
                   aria-checked={billStatus === "ready"}
                   onClick={() => handleSelectBillStatus("ready")}
-                  className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F94] focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                  className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
                     billStatus === "ready"
-                      ? "bg-white border-[#1F6F94] shadow-sm ring-1 ring-[#1F6F94]"
+                      ? "bg-white border-brand-accent shadow-sm ring-1 ring-brand-accent"
                       : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70"
                   }`}
                 >
@@ -297,13 +305,13 @@ export function EligibilityChecker() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-base font-bold text-[#1E2326]">
+                      <p className="text-base font-bold text-brand-charcoal-dark">
                         Yes, I have an assessment / quotation ready
                       </p>
                       <span
                         className={`h-4 w-4 rounded-full border flex items-center justify-center shrink-0 ${
                           billStatus === "ready"
-                            ? "border-[#1F6F94] bg-[#1F6F94]"
+                            ? "border-brand-accent bg-brand-accent"
                             : "border-slate-300 bg-white"
                         }`}
                         aria-hidden="true"
@@ -314,9 +322,9 @@ export function EligibilityChecker() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
-                      I have an official tuition assessment form, billing
-                      invoice, or formal travel reservation quotation showing the
-                      total payable.
+                      I have an official tuition assessment form, store
+                      quotation/invoice, or formal travel reservation quote
+                      showing the total payable.
                     </p>
                   </div>
                 </button>
@@ -327,7 +335,7 @@ export function EligibilityChecker() {
                   role="radio"
                   aria-checked={billStatus === "waiting"}
                   onClick={() => handleSelectBillStatus("waiting")}
-                  className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F94] focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                  className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
                     billStatus === "waiting"
                       ? "bg-white border-amber-500 shadow-sm ring-1 ring-amber-500"
                       : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70"
@@ -344,7 +352,7 @@ export function EligibilityChecker() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-base font-bold text-[#1E2326]">
+                      <p className="text-base font-bold text-brand-charcoal-dark">
                         Still waiting for my bill / quotation
                       </p>
                       <span
@@ -361,9 +369,8 @@ export function EligibilityChecker() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs sm:text-sm text-slate-600 font-normal leading-relaxed">
-                      I am waiting for my school registrar to release the
-                      assessment or for the travel agency to send the final
-                      itinerary quotation.
+                      I am waiting for my school registrar, accredited store, or
+                      travel agency to send the official assessment or quotation.
                     </p>
                   </div>
                 </button>
@@ -374,7 +381,7 @@ export function EligibilityChecker() {
                   type="button"
                   variant="outline"
                   onClick={() => setStep(1)}
-                  className="w-full sm:w-auto rounded-full px-6 py-3 min-h-[48px] font-semibold text-[#3D454A] border-slate-300 hover:bg-white transition-all motion-reduce:transition-none"
+                  className="w-full sm:w-auto h-auto whitespace-normal rounded-full px-6 py-3 min-h-[48px] font-semibold text-brand-charcoal border-slate-300 hover:bg-white transition-all motion-reduce:transition-none"
                 >
                   Back to Step 1
                 </Button>
@@ -382,9 +389,9 @@ export function EligibilityChecker() {
                   type="button"
                   disabled={!billStatus}
                   onClick={() => setStep(3)}
-                  className="w-full sm:w-auto bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-8 py-3 min-h-[48px] font-semibold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 motion-reduce:transition-none"
+                  className="w-full sm:w-auto h-auto whitespace-normal bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-8 py-3 min-h-[48px] font-semibold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 motion-reduce:transition-none"
                 >
-                  <span>See Eligibility Result</span>
+                  <span>See What to Send Next</span>
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
@@ -410,13 +417,11 @@ export function EligibilityChecker() {
                   </div>
 
                   <div>
-                    <h3 className="text-2xl sm:text-3xl font-black text-[#1E2326] tracking-tight mb-3">
-                      You&apos;re Pre-Qualified to Inquire!
+                    <h3 className="text-2xl sm:text-3xl font-black text-brand-charcoal-dark tracking-tight mb-3">
+                      You&apos;re ready for a quick review
                     </h3>
                     <p className="text-base text-slate-600 leading-relaxed font-normal">
-                      Great news! Having your official quotation or billing
-                      statement means we can generate your exact 3 or 6-month
-                      repayment schedule immediately upon messaging our team.
+                      With your official bill or quote ready, we can prepare your sample 3- or 6-month schedule and start review within 24 to 48 hours.
                     </p>
                   </div>
 
@@ -434,7 +439,7 @@ export function EligibilityChecker() {
                           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div>
-                          <p className="font-bold text-[#1E2326]">
+                          <p className="font-bold text-brand-charcoal-dark">
                             1 Government Valid ID
                           </p>
                           <p className="text-xs sm:text-sm text-slate-600">
@@ -448,13 +453,13 @@ export function EligibilityChecker() {
                           <FileCheck className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div>
-                          <p className="font-bold text-[#1E2326]">
-                            Official Assessment or Quotation
+                          <p className="font-bold text-brand-charcoal-dark">
+                            Official Assessment, Invoice or Quotation
                           </p>
                           <p className="text-xs sm:text-sm text-slate-600">
                             Clear photo or PDF copy of your tuition billing from
-                            the registrar or reservation quote from your travel
-                            agency.
+                            the registrar, store quotation/invoice, or travel
+                            agency quote.
                           </p>
                         </div>
                       </li>
@@ -465,15 +470,15 @@ export function EligibilityChecker() {
                   <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
                     <Button
                       asChild
-                      className="w-full sm:w-auto bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-8 py-3.5 min-h-[48px] font-bold shadow-sm transition-all duration-300 hover:shadow-md motion-reduce:transition-none"
+                      className="w-full sm:w-auto h-11 whitespace-normal bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-6 min-h-[44px] font-semibold shadow-sm transition-colors motion-reduce:transition-none"
                     >
                       <a
-                        href="https://www.facebook.com/hap.installments"
+                        href={buildMessengerUrl(`elig_${selectedExpense ?? "general"}_ready`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-center"
                       >
-                        <span>Proceed to Messenger Assessment</span>
+                        <span>Send Documents on Messenger</span>
                         <ExternalLink
                           className="ml-2 h-4 w-4"
                           aria-hidden="true"
@@ -484,7 +489,7 @@ export function EligibilityChecker() {
                       type="button"
                       variant="outline"
                       onClick={handleReset}
-                      className="w-full sm:w-auto rounded-full px-6 py-3 min-h-[48px] font-semibold text-slate-700 border-slate-300 hover:bg-white transition-colors motion-reduce:transition-none"
+                      className="w-full sm:w-auto h-auto whitespace-normal rounded-full px-6 py-3 min-h-[48px] font-semibold text-slate-700 border-slate-300 hover:bg-white transition-colors motion-reduce:transition-none"
                     >
                       <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
                       <span>Check Another Expense</span>
@@ -507,15 +512,11 @@ export function EligibilityChecker() {
                   </div>
 
                   <div>
-                    <h3 className="text-2xl sm:text-3xl font-black text-[#1E2326] tracking-tight mb-3">
-                      You&apos;ll Need a Billing Statement First
+                    <h3 className="text-2xl sm:text-3xl font-black text-brand-charcoal-dark tracking-tight mb-3">
+                      No official bill yet? Message us anyway
                     </h3>
                     <p className="text-base text-slate-600 leading-relaxed font-normal">
-                      HAP Installments does not issue unrestricted cash loans.
-                      Instead, we remit payment directly to your school registrar
-                      or travel provider. Because of this, an official assessment
-                      or formal quotation is required before we can disburse
-                      funds.
+                      We pay your school, store, or travel agency directly, so we need an official bill or quote before releasing payment. Send a portal screenshot or ask what to request, and we will guide you with zero pressure.
                     </p>
                   </div>
 
@@ -544,39 +545,36 @@ export function EligibilityChecker() {
                         <strong className="text-slate-900">
                           Message Us on Messenger:
                         </strong>{" "}
-                        Send us the document once received, and we will process
-                        your installment plan within 24 hours.
+                        Send us the document once received, and we will review
+                        your installment plan within 24 to 48 hours.
                       </li>
                     </ol>
                   </div>
 
-                  {/* Action Buttons */}
+                  {/* Consultation remains available before the official bill arrives. */}
                   <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
                     <Button
-                      type="button"
-                      onClick={handleReset}
-                      className="w-full sm:w-auto bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-8 py-3.5 min-h-[48px] font-bold shadow-sm transition-all duration-300 hover:shadow-md motion-reduce:transition-none"
-                    >
-                      <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
-                      <span>Reset Checker</span>
-                    </Button>
-                    <Button
                       asChild
-                      variant="outline"
-                      className="w-full sm:w-auto rounded-full px-6 py-3 min-h-[48px] font-semibold text-slate-700 border-slate-300 hover:bg-white transition-colors motion-reduce:transition-none"
+                      className="w-full sm:w-auto h-11 whitespace-normal bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-6 min-h-[44px] font-semibold shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
                     >
                       <a
-                        href="https://www.facebook.com/hap.installments"
+                        href={buildMessengerUrl(`elig_${selectedExpense ?? "general"}_waiting`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-center"
                       >
-                        <span>Have questions? Ask on Messenger</span>
-                        <ExternalLink
-                          className="ml-2 h-4 w-4"
-                          aria-hidden="true"
-                        />
+                        <span>Ask What to Request on Messenger</span>
+                        <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
                       </a>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleReset}
+                      className="w-full sm:w-auto h-auto whitespace-normal rounded-full px-6 py-3 min-h-[48px] font-semibold text-slate-700 border-slate-300 hover:bg-white transition-colors motion-reduce:transition-none"
+                    >
+                      <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+                      <span>Check Another Expense</span>
                     </Button>
                   </div>
                 </div>

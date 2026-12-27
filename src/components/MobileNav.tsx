@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { VisuallyHidden } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,14 +11,16 @@ import {
     SheetTrigger,
     SheetHeader,
     SheetTitle,
+    SheetClose,
 } from "@/components/ui/sheet";
 import { LogoLink } from "@/components/LogoLink";
+import { buildMessengerUrl } from "@/lib/messenger";
 
 export function MobileNav() {
     const [open, setOpen] = useState(false);
 
     return (
-        <div className="md:hidden flex items-center">
+        <div className="xl:hidden flex items-center">
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
                     <Button
@@ -30,8 +32,11 @@ export function MobileNav() {
                         <Menu className="w-6 h-6" aria-hidden="true" />
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-72 bg-white px-0 pt-0">
-                    <SheetHeader className="px-6 pt-6 pb-4 border-b border-slate-100">
+                <SheetContent side="right" showCloseButton={false} className="w-72 bg-surface-bg border-l border-surface-line px-0 pt-0 overflow-y-auto motion-reduce:animate-none motion-reduce:transition-none">
+                    <SheetClose className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-surface-well text-brand-charcoal-dark hover:bg-surface-line focus-visible:ring-2 focus-visible:ring-brand-accent transition-colors motion-reduce:transition-none" aria-label="Close navigation menu">
+                        <X className="h-5 w-5" aria-hidden="true" />
+                    </SheetClose>
+                    <SheetHeader className="px-6 pt-6 pb-4 border-b border-surface-line">
                         <VisuallyHidden.Root>
                             <SheetTitle>Navigation Menu</SheetTitle>
                         </VisuallyHidden.Root>
@@ -44,6 +49,13 @@ export function MobileNav() {
                             className="flex items-center px-4 py-3 min-h-[44px] rounded-xl text-base font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
                         >
                             Coverage
+                        </Link>
+                        <Link
+                            href="#providers"
+                            onClick={() => setOpen(false)}
+                            className="flex items-center px-4 py-3 min-h-[44px] rounded-xl text-base font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
+                        >
+                            Providers
                         </Link>
                         <Link
                             href="#how-it-works"
@@ -74,12 +86,12 @@ export function MobileNav() {
                             FAQ
                         </Link>
                         <div className="pt-4">
-                            <Button
-                                asChild
-                                className="w-full min-h-[44px] bg-[#1F6F94] hover:bg-[#175775] text-white rounded-full px-7 py-3 shadow-sm transition-all duration-300 hover:shadow-md motion-reduce:transition-none motion-reduce:transform-none"
-                            >
+                        <Button
+                            asChild
+                            className="w-full min-h-[44px] bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-7 py-3 font-semibold shadow-sm transition-all duration-200 motion-reduce:transition-none"
+                        >
                                 <a
-                                    href="https://www.facebook.com/hap.installments"
+                                    href={buildMessengerUrl("mobile_nav_cta")}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={() => setOpen(false)}

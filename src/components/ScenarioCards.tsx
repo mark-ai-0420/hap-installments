@@ -1,4 +1,4 @@
-import { GraduationCap, Award, Plane, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 interface Scenario {
   id: string;
@@ -7,44 +7,50 @@ interface Scenario {
   billAmount: string;
   term: string;
   monthlyPayment: string;
+  scheduleNote: string;
   highlight: string;
-  icon: typeof GraduationCap;
-  categoryTone: "academic" | "certification" | "travel";
 }
 
 const SCENARIOS: Scenario[] = [
   {
     id: "university-tuition",
-    tag: "Academic • College Sophomore",
+    tag: "Academic · Sample Tuition",
     title: "University Midterm Down-Payment",
     billAmount: "₱32,000",
-    term: "6 Months (Option A)",
+    term: "6 Months · Option A",
     monthlyPayment: "₱6,294",
-    highlight: "Direct university registrar payment prevented enrollment hold.",
-    icon: GraduationCap,
-    categoryTone: "academic",
+    scheduleNote: "Final month ₱6,290 · Total ₱37,760",
+    highlight: "Direct university registrar payment helps prevent enrollment holds.",
   },
   {
-    id: "nursing-board",
-    tag: "Certification • Reviewee",
-    title: "Nursing Board Exam Review",
-    billAmount: "₱16,000",
-    term: "3 Months (Option B)",
-    monthlyPayment: "₱5,814",
-    highlight: "Zero cash loan risk; paid review center directly.",
-    icon: Award,
-    categoryTone: "certification",
+    id: "inverter-ac",
+    tag: "Home · Sample Appliance",
+    title: "Inverter Air Conditioner Upgrade",
+    billAmount: "₱28,000",
+    term: "6 Months · Option B",
+    monthlyPayment: "₱5,507",
+    scheduleNote: "Day 0 fee ₱840 · Final month ₱5,505 · Cash out ₱33,880",
+    highlight: "We pay the store directly for a brand-new unit, spread over 6 fixed months.",
+  },
+  {
+    id: "student-tech",
+    tag: "Tech · Sample Gadget",
+    title: "Student Phone & Laptop Upgrade",
+    billAmount: "₱20,000",
+    term: "3 Months · Option A",
+    monthlyPayment: "₱7,267",
+    scheduleNote: "Final month ₱7,266 · Total ₱21,800",
+    highlight: "Fixed 3-month split settled directly with an accredited tech retailer.",
   },
   {
     id: "family-flights",
-    tag: "Travel • Family of 4",
+    tag: "Travel · Sample Booking",
     title: "Family Holiday Flights",
     billAmount: "₱24,000",
-    term: "6 Months (Option A)",
+    term: "6 Months · Option A",
     monthlyPayment: "₱4,720",
-    highlight: "Locked in airline promo fare without depleting emergency fund.",
-    icon: Plane,
-    categoryTone: "travel",
+    scheduleNote: "Exact 6 equal payments · Total ₱28,320",
+    highlight: "Book promo fares early and spread the cost across 6 fixed monthly payments.",
   },
 ];
 
@@ -53,113 +59,86 @@ export function ScenarioCards() {
     <section
       id="real-world-scenarios"
       aria-labelledby="scenarios-heading"
-      className="py-20 md:py-32 bg-[#FAFAFA] border-t border-slate-100"
+      className="py-20 md:py-28 bg-surface-bg border-b border-surface-line"
     >
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 md:mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-xs mb-4 text-xs font-bold uppercase tracking-wider text-[#1F6F94]">
-            <span>Verified Customer Cases</span>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-14">
+          <div className="max-w-2xl">
+            <h2
+              id="scenarios-heading"
+              className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-semibold text-brand-charcoal-dark tracking-[-0.02em] leading-[1.12]"
+            >
+              Sample payment scenarios
+            </h2>
           </div>
-          <h2
-            id="scenarios-heading"
-            className="text-3xl sm:text-4xl md:text-5xl font-black text-[#3D454A] tracking-tight mb-4 text-balance"
-          >
-            How Others Use HAP Installments
-          </h2>
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal text-balance">
-            Real expenses settled directly with schools, review centers, and
-            travel providers. No predatory cash disbursements—just fixed,
-            predictable installments.
+          <p className="text-base text-brand-charcoal-muted leading-relaxed max-w-md">
+            See how the fixed 3% monthly add-on splits across real sample bills for tuition, appliances, gadgets, and flights.
           </p>
         </div>
 
-        {/* Tactile Scenario Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {SCENARIOS.map((scenario) => {
-            const Icon = scenario.icon;
-
-            return (
-              <article
-                key={scenario.id}
-                className="group relative bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs hover:shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-[#1F6F94]/40 motion-reduce:transition-none motion-reduce:transform-none hover:motion-reduce:translate-y-0 flex flex-col justify-between"
-              >
-                <div>
-                  {/* Top Row: Icon & Tag */}
-                  <div className="flex items-center justify-between gap-3 mb-5">
-                    <span className="inline-flex items-center text-xs font-bold tracking-tight px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/60">
+        {/* Flat Editorial Payment Slips — Zero Nested Card Boxes */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          {SCENARIOS.map((scenario) => (
+            <article
+              key={scenario.id}
+              className="bg-white rounded-2xl p-6 sm:p-8 border border-surface-line flex flex-col justify-between transition-shadow duration-200 hover:shadow-[0_12px_32px_-12px_rgba(21,30,38,0.12)] motion-reduce:transition-none"
+            >
+              <div>
+                <div className="flex items-baseline justify-between gap-4 pb-4 border-b border-surface-line">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand-accent">
                       {scenario.tag}
-                    </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#1F6F94]">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#3D454A] tracking-tight mb-6">
-                    {scenario.title}
-                  </h3>
-
-                  {/* Financial Breakdown Table */}
-                  <div className="rounded-2xl bg-[#FAFAFA] border border-slate-200/70 p-4 mb-6 space-y-3">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-slate-600 font-medium">
-                        Bill Amount
-                      </span>
-                      <span className="font-bold text-[#1E2326] tabular-nums">
-                        {scenario.billAmount}
-                      </span>
-                    </div>
-                    <div className="h-px bg-slate-200/60" aria-hidden="true" />
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-slate-600 font-medium">
-                        Repayment Term
-                      </span>
-                      <span className="font-bold text-[#1E2326] tabular-nums">
-                        {scenario.term}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Monthly Payment Well */}
-                  <div className="rounded-2xl border border-blue-100 bg-[#F0F7FB] p-5 text-center mb-6">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#1F6F94] mb-1">
-                      Monthly Payment
                     </p>
-                    <p className="text-3xl sm:text-4xl font-black text-[#1E2326] tracking-tight tabular-nums">
-                      {scenario.monthlyPayment}{" "}
-                      <span className="text-sm sm:text-base font-semibold text-slate-600">
-                        / mo
-                      </span>
+                    <h3 className="mt-1.5 font-display text-2xl font-semibold text-brand-charcoal-dark tracking-[-0.015em]">
+                      {scenario.title}
+                    </h3>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-xs font-semibold text-brand-charcoal-muted">
+                      Monthly
+                    </p>
+                    <p className="font-display text-3xl font-semibold text-brand-charcoal-dark tabular-nums leading-none mt-1">
+                      {scenario.monthlyPayment}
                     </p>
                   </div>
                 </div>
 
-                {/* Highlight Callout */}
-                <div className="pt-4 border-t border-slate-100">
-                  <div className="flex items-start gap-2.5">
-                    <CheckCircle2
-                      className="w-4 h-4 text-[#1F6F94] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <p className="text-xs sm:text-sm font-medium text-slate-700 leading-snug">
-                      {scenario.highlight}
-                    </p>
+                <dl className="py-4 border-b border-dashed border-surface-line space-y-2 text-sm">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-brand-charcoal-muted">Sample amount</dt>
+                    <dd className="font-semibold text-brand-charcoal-dark tabular-nums">
+                      {scenario.billAmount}
+                    </dd>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-brand-charcoal-muted">Plan term</dt>
+                    <dd className="font-semibold text-brand-charcoal-dark tabular-nums">
+                      {scenario.term}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-brand-charcoal-muted">Breakdown</dt>
+                    <dd className="font-semibold text-brand-amber tabular-nums text-right">
+                      {scenario.scheduleNote}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="pt-4 flex items-start gap-2.5 text-sm text-brand-charcoal-muted">
+                <CheckCircle2
+                  className="w-4 h-4 text-brand-accent shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <span>{scenario.highlight}</span>
+              </div>
+            </article>
+          ))}
         </div>
 
-        {/* Direct Remittance Reassurance Banner */}
-        <div className="mt-12 rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 text-center max-w-2xl mx-auto shadow-xs">
-          <p className="text-xs sm:text-sm text-slate-600 font-medium">
-            <strong className="text-slate-900">Direct Vendor Settlement:</strong>{" "}
-            All payments are remitted directly to registered universities,
-            review centers, or travel providers upon agreement.
-          </p>
-        </div>
+        <p className="mt-8 text-sm text-brand-charcoal-muted text-center max-w-[62ch] mx-auto leading-relaxed">
+          Sample estimates at a fixed 3% monthly add-on rate. Final schedules are confirmed after document review and remitted directly to the provider.
+        </p>
       </div>
     </section>
   );

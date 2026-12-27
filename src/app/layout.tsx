@@ -1,30 +1,49 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Newsreader, Source_Sans_3, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-display",
   display: "swap",
+  weight: ["500", "600", "700"],
+});
+
+const sourceSans3 = Source_Sans_3({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+  weight: ["500", "600"],
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hapinstallments.com'), // Replace with actual domain when available
+  metadataBase: new URL('https://hap-installments.vercel.app'),
   title: {
-    default: "HAP Installments | Premium Monthly Payments",
+    default: "HAP Installments | Fixed 3 & 6-Month Payments in PH",
     template: "%s | HAP Installments"
   },
-  description: "Short-term monthly installment plans for tuition and travel without hidden fees. Simple, transparent, and direct vendor payments.",
+  description: "Split tuition, appliances, gadgets, and travel into fixed 3- or 6-month plans at 3% monthly add-on. We pay schools, accredited stores, and travel agencies directly.",
   keywords: [
     "Installment plans",
     "Monthly payments",
     "Tuition payments",
     "Travel installments",
-    "Short-term loans",
+    "Appliance installments",
+    "Furniture installments",
+    "Gadget installments",
+    "Short-term installment assistance",
     "No hidden fees",
     "HAP Installments",
-    "Pay monthly for travel",
-    "Pay monthly for tuition"
+    "Pay monthly for tuition",
+    "Pay monthly for appliances",
+    "Pay monthly for travel"
   ],
   authors: [{ name: "HAP Installments" }],
   creator: "HAP Installments",
@@ -32,23 +51,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://hapinstallments.com",
-    title: "HAP Installments | Premium Monthly Payments",
-    description: "Short-term monthly installment plans for tuition and travel without hidden fees. Simple, transparent, and direct vendor payments.",
+    url: "https://hap-installments.vercel.app",
+    title: "HAP Installments | Fixed 3 & 6-Month Payments in PH",
+    description: "Fixed 3- or 6-month installment plans for tuition, appliances, gadgets, and travel. Direct remittance to your school, accredited store, or travel agency.",
     siteName: "HAP Installments",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "HAP Installments - Tuition & Travel Monthly Installments",
+        alt: "HAP Installments: 3- and 6-month direct payments for tuition, travel, appliances, furniture, and gadgets",
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "HAP Installments | Premium Monthly Payments",
-    description: "Short-term monthly installment plans for tuition and travel without hidden fees.",
+    title: "HAP Installments | Fixed 3 & 6-Month Payments in PH",
+    description: "Split tuition, travel, appliances, and gadgets into 3 or 6 fixed monthly payments. Direct vendor remittance with clear schedules.",
     images: ["/og-image.jpg"],
     creator: "@hapinstallments",
   },
@@ -71,8 +90,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} font-sans scroll-smooth`}>
-      <body className={`${inter.className} font-sans antialiased bg-surface-bg text-brand-charcoal`} suppressHydrationWarning>
+    <html lang="en" className={`${newsreader.variable} ${sourceSans3.variable} ${ibmPlexMono.variable} font-sans scroll-smooth`}>
+      <body className="font-sans antialiased bg-surface-bg text-brand-charcoal overflow-x-clip" suppressHydrationWarning>
         {children}
       </body>
     </html>

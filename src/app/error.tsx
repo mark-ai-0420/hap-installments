@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { AlertCircle, RotateCcw, Home, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { buildMessengerUrl } from "@/lib/messenger";
 
 export default function ErrorBoundary({
   error,
@@ -18,13 +19,13 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center items-center px-4 sm:px-6 py-16 text-center text-slate-800">
-      <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl shadow-sm border border-slate-200">
-        <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-6">
-          <AlertCircle className="w-7 h-7" aria-hidden="true" />
+    <div className="min-h-screen bg-surface-bg flex flex-col justify-center items-center px-4 sm:px-6 py-16 text-center text-brand-charcoal">
+      <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-2xl border border-surface-line">
+        <div className="w-12 h-12 rounded-xl bg-brand-amber-subtle border border-brand-amber/20 text-brand-amber flex items-center justify-center mx-auto mb-5">
+          <AlertCircle className="w-6 h-6" aria-hidden="true" />
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black text-[#3D454A] tracking-tight mb-3">
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-brand-charcoal-dark tracking-[-0.015em] mb-3">
           Something went wrong
         </h1>
 
@@ -35,7 +36,7 @@ export default function ErrorBoundary({
         <div className="flex flex-col gap-3">
           <Button
             onClick={() => reset()}
-            className="w-full min-h-[48px] bg-[#1F6F94] hover:bg-[#175775] text-white font-bold rounded-xl shadow-xs inline-flex items-center justify-center gap-2"
+            className="w-full min-h-[48px] bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold rounded-full shadow-sm inline-flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             <span>Try Again</span>
@@ -58,7 +59,7 @@ export default function ErrorBoundary({
             className="w-full min-h-[44px] text-slate-500 hover:text-slate-800 text-xs font-semibold"
           >
             <a
-              href="https://www.facebook.com/hap.installments"
+              href={buildMessengerUrl("error_cta")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5"
