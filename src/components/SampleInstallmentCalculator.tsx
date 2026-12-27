@@ -43,23 +43,34 @@ const currency = new Intl.NumberFormat("en-PH", {
   maximumFractionDigits: 0,
 });
 
+const manilaPartsFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Manila",
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
+
 const dueDateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
-  timeZone: "Asia/Manila",
+  timeZone: "UTC",
 });
 
 function addMonths(date: Date, months: number) {
-  const originalDay = date.getDate();
-  const nextDate = new Date(date.getFullYear(), date.getMonth() + months, 1);
+  const parts = manilaPartsFormatter.formatToParts(date);
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const day = Number(parts.find((part) => part.type === "day")?.value);
+
+  const targetMonthStart = new Date(Date.UTC(year, month - 1 + months, 1));
+  const targetYear = targetMonthStart.getUTCFullYear();
+  const targetMonth = targetMonthStart.getUTCMonth();
   const lastDayOfTargetMonth = new Date(
-    nextDate.getFullYear(),
-    nextDate.getMonth() + 1,
-    0,
-  ).getDate();
-  nextDate.setDate(Math.min(originalDay, lastDayOfTargetMonth));
-  return nextDate;
+    Date.UTC(targetYear, targetMonth + 1, 0),
+  ).getUTCDate();
+
+  return new Date(Date.UTC(targetYear, targetMonth, Math.min(day, lastDayOfTargetMonth)));
 }
 
 const emptySubscribe = () => () => {};
