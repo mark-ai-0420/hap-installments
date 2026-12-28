@@ -1,57 +1,205 @@
 [
   {
-    "path": "universities/dlsu.svg",
-    "source": "https://raw.githubusercontent.com/elyraaa/UniWatch-PH/147ff832d8ff55e9dcb19260cf0b0ca8ecc6186a/public/assets/logos/dlsu.svg"
+    "path": "universities/dlsu.webp",
+    "source": "https://raw.githubusercontent.com/elyraaa/UniWatch-PH/147ff832d8ff55e9dcb19260cf0b0ca8ecc6186a/public/assets/logos/dlsu.svg",
+    "format": "webp",
+    "bytes": 6854,
+    "note": "Converted from verified DLSU SVG seal to crisp 112x112 transparent WebP (reduces asset weight from 23 KB)."
   },
   {
-    "path": "universities/feu.svg",
-    "source": "https://raw.githubusercontent.com/Ghousted/ApexTutor/f72a0c9de357f01e2dfd15ef73eaac6f73a3354e/public/logos/feu.svg"
+    "path": "universities/ust.webp",
+    "source": "https://raw.githubusercontent.com/elyraaa/UniWatch-PH/147ff832d8ff55e9dcb19260cf0b0ca8ecc6186a/public/assets/logos/ust.png",
+    "format": "webp",
+    "bytes": 5638,
+    "note": "Official University of Santo Tomas Manila 1611 seal (blue/gold shield with Sun of St. Thomas, not papal arms); 112x112 transparent WebP."
+  },
+  {
+    "path": "universities/admu.webp",
+    "source": "https://raw.githubusercontent.com/benwhalley/universities-domains-list/7cdb9ac6eefb649c57ff4fdac3135f526d90739b/logos/ateneo.edu_shield.svg",
+    "format": "webp",
+    "bytes": 7136,
+    "note": "Converted from verified Ateneo shield SVG to crisp 112x112 transparent WebP (reduces asset weight from 24 KB)."
+  },
+  {
+    "path": "universities/feu.webp",
+    "source": "https://raw.githubusercontent.com/Ghousted/ApexTutor/f72a0c9de357f01e2dfd15ef73eaac6f73a3354e/public/logos/feu.svg",
+    "format": "webp",
+    "bytes": 7752,
+    "note": "Converted from verified FEU SVG seal to crisp 112x112 transparent WebP (reduces asset weight from 117 KB)."
   },
   {
     "path": "universities/mapua.svg",
-    "source": "https://raw.githubusercontent.com/Ghousted/ApexTutor/f72a0c9de357f01e2dfd15ef73eaac6f73a3354e/public/logos/mapua.svg"
+    "source": "https://raw.githubusercontent.com/Ghousted/ApexTutor/f72a0c9de357f01e2dfd15ef73eaac6f73a3354e/public/logos/mapua.svg",
+    "format": "svg",
+    "bytes": 11931,
+    "note": "Retained clean self-contained SVG wordmark (<= 15 KB)."
   },
   {
-    "path": "universities/up.svg",
-    "source": "https://raw.githubusercontent.com/benwhalley/universities-domains-list/7cdb9ac6eefb649c57ff4fdac3135f526d90739b/logos/up.edu.ph_shield.svg"
+    "path": "universities/ue.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/en/9/9f/University_of_the_East_seal.png",
+    "format": "webp",
+    "bytes": 7770,
+    "note": "Official University of the East red/white circular seal (1946); 112x112 transparent WebP."
   },
   {
-    "path": "universities/lpu.svg",
-    "source": "https://raw.githubusercontent.com/kinitsZ/personal-portfolio/cd160c39853a08621729f63173774d462a3b0c7f/public/Seal_of_Lyceum_of_the_Philippines_University.svg"
+    "path": "universities/lpu.webp",
+    "source": "https://raw.githubusercontent.com/kinitsZ/personal-portfolio/cd160c39853a08621729f63173774d462a3b0c7f/public/Seal_of_Lyceum_of_the_Philippines_University.svg",
+    "format": "webp",
+    "bytes": 8384,
+    "note": "Converted from verified LPU SVG seal to crisp 112x112 transparent WebP (reduces asset weight from 49 KB)."
   },
   {
-    "path": "universities/admu.svg",
-    "source": "https://raw.githubusercontent.com/benwhalley/universities-domains-list/7cdb9ac6eefb649c57ff4fdac3135f526d90739b/logos/ateneo.edu_shield.svg"
+    "path": "universities/adamson.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/en/d/d0/Adamson_University_Official_Seal.png",
+    "format": "webp",
+    "bytes": 7030,
+    "note": "Official Adamson University blue/white circular seal; 112x112 transparent WebP."
+  },
+  {
+    "path": "universities/nu.webp",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/90/NU_shield.svg",
+    "format": "webp",
+    "bytes": 5634,
+    "note": "Official National University Philippines navy/gold shield (1900); rasterized from 27.7 KB SVG to 112x112 transparent WebP."
+  },
+  {
+    "path": "universities/sti.webp",
+    "source": "https://www.sti.edu/images/stilogo3.png",
+    "format": "webp",
+    "bytes": 2248,
+    "note": "Official STI College blue/yellow emblem from sti.edu; 112x112 transparent WebP."
+  },
+  {
+    "path": "universities/up.webp",
+    "source": "https://raw.githubusercontent.com/benwhalley/universities-domains-list/7cdb9ac6eefb649c57ff4fdac3135f526d90739b/logos/up.edu.ph_shield.svg",
+    "format": "webp",
+    "bytes": 6840,
+    "note": "Converted from verified UP SVG seal to crisp 112x112 transparent WebP (reduces asset weight from 86 KB)."
   },
   {
     "path": "airlines/cebupacific.svg",
     "source": "https://raw.githubusercontent.com/dovlatyanc/sky-track/712fb8a76bbb92fc5e19645237084fb6db59ebe5/public/logos/cebu-pacific-air.svg",
+    "format": "svg",
+    "bytes": 6222,
     "note": "Standalone cyan/green bird on a yellow square, used to retain recognition at badge size."
   },
   {
     "path": "airlines/pal.svg",
     "source": "https://raw.githubusercontent.com/Zellith/arsenia-balinario-website/db754672a629f879d23231f9344f21e158fae94a/public/airlines/philippine-airlines.svg",
-    "note": "Original sail/sun symbol retained; wordmark paths removed and viewBox tightened for recognition at badge size. Shape/color paths unchanged."
+    "format": "svg",
+    "bytes": 1116,
+    "note": "Original sail/sun symbol retained; wordmark paths removed and viewBox tightened for recognition at badge size."
   },
   {
     "path": "airlines/airasia.svg",
     "source": "https://raw.githubusercontent.com/detain/svg-logos/b02ee1ac30c7ff4757278337c95588b01ed0954b/svg/a/airasia.svg",
-    "note": "Classic red-circle script mark requested in the handoff; owner should confirm desired brand version."
+    "format": "svg",
+    "bytes": 4436,
+    "note": "Classic red-circle script mark."
   },
   {
     "path": "travel/agoda.svg",
-    "source": "https://raw.githubusercontent.com/callipygiandude/spaceweb-backend/5505925469c2c3897b60c8bd7f62157ae2cfbdf5/data/brand/agoda_clr.svg"
+    "source": "https://raw.githubusercontent.com/callipygiandude/spaceweb-backend/5505925469c2c3897b60c8bd7f62157ae2cfbdf5/data/brand/agoda_clr.svg",
+    "format": "svg",
+    "bytes": 716,
+    "note": "Official multicolor Agoda emblem."
   },
   {
     "path": "travel/booking.svg",
-    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/bookingdotcom.svg"
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/bookingdotcom.svg",
+    "format": "svg",
+    "bytes": 680,
+    "note": "Simple Icons Booking.com mark with brand color."
+  },
+  {
+    "path": "travel/traveloka.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/id/a/a2/Traveloka_logo.svg",
+    "format": "svg",
+    "bytes": 1367,
+    "note": "Official Traveloka blue bird emblem extracted from Wikimedia SVG; metadata stripped and centered viewBox."
   },
   {
     "path": "travel/klook.svg",
-    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/klook.svg"
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/klook.svg",
+    "format": "svg",
+    "bytes": 607,
+    "note": "Simple Icons Klook mark with brand color."
   },
   {
     "path": "travel/tripcom.svg",
-    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/tripdotcom.svg"
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/b590c7acdbaa23fd7b4eb6749d414725e590f365/icons/tripdotcom.svg",
+    "format": "svg",
+    "bytes": 757,
+    "note": "Simple Icons Trip.com mark with brand color."
+  },
+  {
+    "path": "travel/expedia.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Expedia_2022_logo.svg",
+    "format": "svg",
+    "bytes": 1132,
+    "note": "Official Expedia navy circle + yellow plane emblem extracted from Wikimedia Commons Expedia_2022_logo.svg."
+  },
+  {
+    "path": "review/toprank.webp",
+    "source": "https://www.toprankacademy.com/assets/img/TRicon.png",
+    "format": "webp",
+    "bytes": 6286,
+    "note": "Official Top Rank Review Academy red chevron + star insignia; 112x112 transparent WebP."
+  },
+  {
+    "path": "review/cbrc.webp",
+    "source": "https://i0.wp.com/drcarlbalitareviewcenter.com/wp-content/uploads/2023/05/cropped-cropped-CBRC-18-1.png",
+    "format": "webp",
+    "bytes": 3072,
+    "note": "Official Dr. Carl Balita Review Center (CBRC) wordmark; 112x112 transparent WebP."
+  },
+  {
+    "path": "review/cpar.webp",
+    "source": "https://cpar.com.ph/assets/cpar-logo.991cbcaf.png",
+    "format": "webp",
+    "bytes": 5158,
+    "note": "Official CPA Review School of the Philippines (CPAR, 1976) green circular seal; 112x112 transparent WebP."
+  },
+  {
+    "path": "review/legaledge.webp",
+    "source": "https://cdn.prod.website-files.com/648a77bb6bfa922f5c1309bc/64eea9c4dd1edf8b9fad984b_LE%20Webclip.png",
+    "format": "webp",
+    "bytes": 2504,
+    "note": "Official Legal Edge Bar Review Center 'LE' icon from legaledge.net; 112x112 transparent WebP."
+  },
+  {
+    "path": "retail/abenson.webp",
+    "source": "https://www.google.com/s2/favicons?domain=abenson.com&sz=256",
+    "format": "webp",
+    "bytes": 2608,
+    "note": "Official Abenson blue 'a.' monogram (256x256 favicon); 112x112 transparent WebP."
+  },
+  {
+    "path": "retail/sm-appliance.webp",
+    "source": "https://www.smappliance.com/cdn/shop/files/sm_appliance_favicon_96x96.png?v=1637731273",
+    "format": "webp",
+    "bytes": 8524,
+    "note": "Official SM Appliance Center mark from smappliance.com; 112x112 transparent WebP."
+  },
+  {
+    "path": "retail/power-mac-center.webp",
+    "source": "https://powermaccenter.com/cdn/shop/files/Power-Mac-Center-Logo_8171aaf4-b9c3-47ff-8762-d9501cb44f6a.jpg",
+    "format": "webp",
+    "bytes": 2630,
+    "note": "Official Power Mac Center square black badge from powermaccenter.com; 112x112 transparent WebP."
+  },
+  {
+    "path": "retail/pc-express.webp",
+    "source": "https://pcx.com.ph/cdn/shop/files/PC-Express-Vertical-2000-x-2000.png?v=1681798810",
+    "format": "webp",
+    "bytes": 3658,
+    "note": "Official PC Express blue/red parallelogram logo from pcx.com.ph; 112x112 transparent WebP."
+  },
+  {
+    "path": "retail/ikea.svg",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Ikea_logo.svg",
+    "format": "svg",
+    "bytes": 2319,
+    "note": "Official blue/yellow IKEA wordmark SVG from Wikimedia Commons."
   }
 ]

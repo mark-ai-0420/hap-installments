@@ -81,9 +81,11 @@ export function HeroQuickPreview() {
           return (
             <button
               key={item.id}
+              id={`slip-tab-${item.id}`}
               type="button"
               role="tab"
               aria-selected={isActive}
+              aria-controls="slip-tabpanel"
               onClick={() => setActiveId(item.id)}
               className={`min-h-[44px] px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent motion-reduce:transition-none ${
                 isActive
@@ -98,7 +100,12 @@ export function HeroQuickPreview() {
       </div>
 
       {/* Slip Body — Flat hairline-divided ledger rows (zero nested boxes) */}
-      <div className="p-6 space-y-5">
+      <div
+        id="slip-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`slip-tab-${activeId}`}
+        className="p-6 space-y-5"
+      >
         <div className="flex items-baseline justify-between gap-4 pb-5 border-b border-dashed border-surface-line">
           <div>
             <p className="text-xs font-semibold text-brand-charcoal-muted">

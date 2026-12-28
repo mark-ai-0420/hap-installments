@@ -9,9 +9,31 @@ const nextConfig = {
     unoptimized: true
   },
 
-  // Enforce security headers for the application
+  experimental: {
+    optimizePackageImports: ["lucide-react", "radix-ui"]
+  },
+
+  // Enforce security & asset caching headers for the application
   async headers() {
     return [
+      {
+        source: '/logos/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
+        source: '/og-image.jpg',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800'
+          }
+        ]
+      },
       {
         source: '/(.*)',
         headers: [

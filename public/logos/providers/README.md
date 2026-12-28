@@ -1,29 +1,15 @@
 # Provider logo sources
 
-`sources.json` records the pinned source for each of the 13 imported vector assets.
-These are third-party copies of institutional seals or brand marks, not newly
-designed emblems. Editor metadata and XML declarations were removed, intrinsic
-view boxes retained (except the documented PAL symbol crop), and the three Simple Icons assets use their catalog brand
-colors. No asset contains a raster image, script, remote dependency, or live text.
-Trademark ownership remains with the respective providers. These source records
-do not establish provider endorsement or owner approval of a particular version.
+`sources.json` records the pinned source for all **29** authentic institutional seals and brand marks across the 5 provider categories:
 
-Some imported marks differ from the handoff's illustrative descriptions: FEU and
-UP use institutional seals, Mapúa uses its wordmark, Agoda uses its sourced multicolor icon. PAL uses the original sail/sun symbol
-with wordmark paths removed and its viewBox tightened. Cebu Pacific uses a sourced
-standalone bird mark on yellow. AirAsia uses the requested
-classic red-circle script version. Confirm versions during owner acceptance.
+- **Colleges & Universities (`universities/`)**: 11 logos (`75.4 KB` total) — 10 crisp `112×112` transparent WebP seals/emblems + `mapua.svg`.
+- **Airlines & Flights (`airlines/`)**: 3 self-contained SVGs (`11.5 KB` total).
+- **Hotels & Travel Platforms (`travel/`)**: 6 self-contained SVGs (`5.1 KB` total) — including **Traveloka** and **Expedia**.
+- **Board Review Centers (`review/`)**: 4 crisp `112×112` transparent WebP marks (`16.6 KB` total).
+- **Appliances, Furniture & Gadgets (`retail/`)**: 5 logos (`19.3 KB` total) — 4 crisp `112×112` transparent WebP marks + `ikea.svg`.
 
-## Outstanding assets
+Total asset weight across all 29 logos: **127.9 KB** (down from >330 KB for the original 13 unoptimized assets).
 
-Authentic vector originals remain needed for `universities/ust.svg`, `ue.svg`,
-`adamson.svg`, `nu.svg`, `sti.svg`, and `review/toprank.svg`, `cbrc.svg`, `cpar.svg`,
-`legaledge.svg`. Their provider records intentionally have an empty `logoPath`
-and render an accessible monogram without requesting a nonexistent file.
-Two upstream UST assets were rejected: the shield was papal arms, and the logo
-contained raster content and failed visual rendering. A UP copy containing a
-raster was replaced by a fully vector seal.
+No SVG contains a raster image, script, `foreignObject`, event handler, live `<text>`, or remote dependency. Trademark ownership remains with the respective providers. Source records do not imply partnership, endorsement, or guaranteed approval.
 
-When importing STI or CPAR, identify the specific brand in the image alt text:
-the existing listings also name AMA and RESA, which are separate organizations.
-Preserve the provider names and inquiry/payment copy.
+Multi-brand listings use brand-specific image `alt` text (`STI College logo`, `CPAR logo`, `Power Mac Center logo`, `PC Express logo`, `IKEA logo`).

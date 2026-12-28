@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Short-term monthly installment plans for tuition, travel, home appliances, furniture, and gadgets without hidden fees.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAFAFA",
-    theme_color: "#1F6F94",
+    background_color: "#F7F6F2",
+    theme_color: "#145E7D",
     icons: [
       {
         src: "/favicon.ico",
