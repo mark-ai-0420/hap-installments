@@ -18,6 +18,8 @@ import { buildMessengerUrl } from "@/lib/messenger";
 interface ProviderItem {
   name: string;
   logoPath: string;
+  logoAlt?: string;
+  tightPadding?: boolean;
   monogram: string;
   categoryTag: string;
   paymentMethod: string;
@@ -28,13 +30,19 @@ function ProviderLogo({ item }: { item: ProviderItem }) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex items-center justify-center ${item.logoPath.endsWith("mapua.svg") ? "p-1.5" : "p-2.5"}`}>
+    <div
+      className={`w-12 h-12 sm:w-14 sm:h-14 shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-2xs flex items-center justify-center ${
+        item.tightPadding ? "p-1.5" : "p-2"
+      }`}
+    >
       {item.logoPath && !failed ? (
         <Image
           src={item.logoPath}
-          alt={`${item.name} logo`}
-          width={36}
-          height={36}
+          alt={item.logoAlt ?? `${item.name} logo`}
+          width={40}
+          height={40}
+          loading="lazy"
+          decoding="async"
           unoptimized
           className="w-full h-full object-contain"
           onError={() => setFailed(true)}
@@ -70,7 +78,7 @@ const CATEGORIES: CategoryData[] = [
     providers: [
       {
         name: "De La Salle University (DLSU)",
-        logoPath: "/logos/providers/universities/dlsu.svg",
+        logoPath: "/logos/providers/universities/dlsu.webp",
         monogram: "DLSU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -78,7 +86,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "University of Santo Tomas (UST)",
-        logoPath: "",
+        logoPath: "/logos/providers/universities/ust.webp",
         monogram: "UST",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -86,7 +94,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Ateneo de Manila University (ADMU)",
-        logoPath: "/logos/providers/universities/admu.svg",
+        logoPath: "/logos/providers/universities/admu.webp",
         monogram: "ADMU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -94,7 +102,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Far Eastern University (FEU)",
-        logoPath: "/logos/providers/universities/feu.svg",
+        logoPath: "/logos/providers/universities/feu.webp",
         monogram: "FEU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -103,6 +111,7 @@ const CATEGORIES: CategoryData[] = [
       {
         name: "Mapúa University",
         logoPath: "/logos/providers/universities/mapua.svg",
+        tightPadding: true,
         monogram: "MU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -110,7 +119,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "University of the East (UE)",
-        logoPath: "",
+        logoPath: "/logos/providers/universities/ue.webp",
         monogram: "UE",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -118,7 +127,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Lyceum of the Philippines (LPU)",
-        logoPath: "/logos/providers/universities/lpu.svg",
+        logoPath: "/logos/providers/universities/lpu.webp",
         monogram: "LPU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -126,7 +135,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Adamson University",
-        logoPath: "",
+        logoPath: "/logos/providers/universities/adamson.webp",
         monogram: "AdU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -134,7 +143,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "National University (NU)",
-        logoPath: "",
+        logoPath: "/logos/providers/universities/nu.webp",
         monogram: "NU",
         categoryTag: "Private University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -142,7 +151,9 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "STI College & AMA University",
-        logoPath: "",
+        logoPath: "/logos/providers/universities/sti.webp",
+        logoAlt: "STI College logo",
+        tightPadding: true,
         monogram: "STI",
         categoryTag: "Collegiate System",
         paymentMethod: "Channel confirmed on inquiry",
@@ -150,7 +161,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "University of the Philippines (UP)",
-        logoPath: "/logos/providers/universities/up.svg",
+        logoPath: "/logos/providers/universities/up.webp",
         monogram: "UP",
         categoryTag: "State University",
         paymentMethod: "Channel confirmed on inquiry",
@@ -215,6 +226,14 @@ const CATEGORIES: CategoryData[] = [
         coverageNote: "Hotels, serviced apartments & guest houses",
       },
       {
+        name: "Traveloka",
+        logoPath: "/logos/providers/travel/traveloka.svg",
+        monogram: "TV",
+        categoryTag: "Flights & Hotels Platform",
+        paymentMethod: "Channel confirmed on inquiry",
+        coverageNote: "Domestic flights, hotels & attraction vouchers",
+      },
+      {
         name: "Klook",
         logoPath: "/logos/providers/travel/klook.svg",
         monogram: "K",
@@ -230,6 +249,14 @@ const CATEGORIES: CategoryData[] = [
         paymentMethod: "Channel confirmed on inquiry",
         coverageNote: "Combined flight + hotel package itineraries",
       },
+      {
+        name: "Expedia",
+        logoPath: "/logos/providers/travel/expedia.svg",
+        monogram: "EX",
+        categoryTag: "Global Travel Agency",
+        paymentMethod: "Channel confirmed on inquiry",
+        coverageNote: "International flights, stays & bundle bookings",
+      },
     ],
   },
   {
@@ -241,7 +268,7 @@ const CATEGORIES: CategoryData[] = [
     providers: [
       {
         name: "Top Rank Review Academy",
-        logoPath: "",
+        logoPath: "/logos/providers/review/toprank.webp",
         monogram: "TR",
         categoryTag: "Nursing & Allied Health",
         paymentMethod: "Channel confirmed on inquiry",
@@ -249,7 +276,8 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Carl Balita Review Center (CBRC)",
-        logoPath: "",
+        logoPath: "/logos/providers/review/cbrc.webp",
+        tightPadding: true,
         monogram: "CBRC",
         categoryTag: "Education & Criminology",
         paymentMethod: "Channel confirmed on inquiry",
@@ -257,7 +285,8 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "CPAR & RESA",
-        logoPath: "",
+        logoPath: "/logos/providers/review/cpar.webp",
+        logoAlt: "CPAR logo",
         monogram: "CPAR",
         categoryTag: "Accountancy (CPALE)",
         paymentMethod: "Channel confirmed on inquiry",
@@ -265,7 +294,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Legal Edge",
-        logoPath: "",
+        logoPath: "/logos/providers/review/legaledge.webp",
         monogram: "LE",
         categoryTag: "Bar Licensure (Law)",
         paymentMethod: "Channel confirmed on inquiry",
@@ -282,7 +311,7 @@ const CATEGORIES: CategoryData[] = [
     providers: [
       {
         name: "Abenson",
-        logoPath: "",
+        logoPath: "/logos/providers/retail/abenson.webp",
         monogram: "AB",
         categoryTag: "Home Appliances & Electronics",
         paymentMethod: "Channel confirmed on inquiry",
@@ -290,7 +319,7 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "SM Appliance Center",
-        logoPath: "",
+        logoPath: "/logos/providers/retail/sm-appliance.webp",
         monogram: "SMA",
         categoryTag: "Home Appliances",
         paymentMethod: "Channel confirmed on inquiry",
@@ -298,7 +327,8 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "Power Mac Center & Authorized Apple Resellers",
-        logoPath: "",
+        logoPath: "/logos/providers/retail/power-mac-center.webp",
+        logoAlt: "Power Mac Center logo",
         monogram: "PMC",
         categoryTag: "Phones, Tablets & MacBooks",
         paymentMethod: "Channel confirmed on inquiry",
@@ -306,7 +336,8 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "PC Express & Accredited Tech Retailers",
-        logoPath: "",
+        logoPath: "/logos/providers/retail/pc-express.webp",
+        logoAlt: "PC Express logo",
         monogram: "TECH",
         categoryTag: "Laptops & Devices",
         paymentMethod: "Channel confirmed on inquiry",
@@ -314,7 +345,9 @@ const CATEGORIES: CategoryData[] = [
       },
       {
         name: "IKEA & Accredited Furniture Stores",
-        logoPath: "",
+        logoPath: "/logos/providers/retail/ikea.svg",
+        logoAlt: "IKEA logo",
+        tightPadding: true,
         monogram: "FURN",
         categoryTag: "Home Furniture",
         paymentMethod: "Channel confirmed on inquiry",

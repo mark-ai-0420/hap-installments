@@ -20,7 +20,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
-  weight: ["500", "600"],
+  weight: ["500"],
 });
 
 export const metadata: Metadata = {

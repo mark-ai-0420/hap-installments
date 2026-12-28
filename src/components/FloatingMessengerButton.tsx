@@ -29,14 +29,15 @@ export function FloatingMessengerButton() {
       aria-hidden={!isVisible}
       className={`fixed bottom-4 right-4 z-40 flex items-center bg-brand-charcoal-dark hover:bg-brand-charcoal text-white rounded-full shadow-[0_12px_32px_-8px_rgba(21,30,38,0.4)] border border-white/15 transition-all duration-200 motion-reduce:transition-none motion-reduce:transform-none ${
         isVisible
-          ? "translate-y-0 opacity-100 pointer-events-auto"
-          : "translate-y-4 opacity-0 pointer-events-none"
+          ? "translate-y-0 opacity-100 pointer-events-auto visible"
+          : "translate-y-4 opacity-0 pointer-events-none invisible"
       }`}
     >
       <a
         href={buildMessengerUrl("floating_cta")}
         target="_blank"
         rel="noopener noreferrer"
+        tabIndex={isVisible ? undefined : -1}
         aria-label="Message HAP Installments on Facebook Messenger (opens in a new tab)"
         className="flex items-center gap-2 pl-4 pr-2.5 py-2 text-sm font-semibold min-h-[44px] rounded-l-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-charcoal-dark transition-colors motion-reduce:transition-none"
       >
@@ -63,6 +64,7 @@ export function FloatingMessengerButton() {
       <button
         type="button"
         onClick={() => setIsDismissed(true)}
+        tabIndex={isVisible ? undefined : -1}
         aria-label="Dismiss Messenger shortcut"
         className="pr-3.5 pl-2.5 py-2 rounded-r-full text-white/80 hover:text-white hover:bg-white/10 min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-charcoal-dark transition-colors motion-reduce:transition-none"
       >
