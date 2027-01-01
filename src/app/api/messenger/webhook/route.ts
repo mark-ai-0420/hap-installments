@@ -10,6 +10,9 @@ import { buildMessengerQuoteReply } from "@/lib/quoteSummary";
 
 export const runtime = "nodejs";
 
+// Abort a stalled Send API call so the webhook can still acknowledge Meta promptly.
+const SEND_TIMEOUT_MS = 3000;
+
 export function GET(request: Request) {
   const config = getMessengerConfig();
   if (!config) return new Response(null, { status: 404 });
@@ -32,6 +35,7 @@ async function sendQuote(id: string, text: string, version: string, pageToken: s
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ recipient: { id }, messaging_type: "RESPONSE", message: { text } }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
       cache: "no-store",
       redirect: "error",
     });

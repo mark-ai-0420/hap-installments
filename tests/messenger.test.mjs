@@ -271,6 +271,26 @@ test("Send API failures are acknowledged with generic logging and a safe default
   ]);
 });
 
+test("Send API requests carry an abort deadline and a stalled send is still acknowledged", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  graphHandler = (_url, init) => new Promise((_resolve, reject) => {
+    if (!init?.signal) {
+      reject(new Error("missing abort signal"));
+      return;
+    }
+    init.signal.addEventListener("abort", () => reject(init.signal.reason ?? new Error("aborted")));
+  });
+  const started = Date.now();
+  const response = await post({ object: "page", entry: [{ messaging: [{ ...referral, timestamp: 77 }] }] });
+  const elapsed = Date.now() - started;
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "EVENT_RECEIVED");
+  assert.equal(graphCalls.length, 1);
+  assert.ok(graphCalls[0].init.signal instanceof AbortSignal);
+  assert.ok(elapsed < 8000, "stalled send held the webhook for " + elapsed + "ms");
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments), [["Messenger quote delivery failed"]]);
+});
+
 test("automated reply keeps the clipboard summary and adds the existing sample-estimate notice", () => {
   const plan = calculateInstallmentPlan(17000, 6, "A");
   assert.equal(SAMPLE_ESTIMATE_NOTICE, "All figures are sample estimates subject to document review and approval.");
