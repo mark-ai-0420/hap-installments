@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { handleSelectionKeys } from "@/lib/selectionKeys";
 import { buildMessengerUrl } from "@/lib/messenger";
 import {
   AMOUNT_STEP,
@@ -103,20 +104,24 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 
   if (typeof document !== "undefined") {
+    const focused = document.activeElement;
+    const textarea = document.createElement("textarea");
     try {
-      const textarea = document.createElement("textarea");
       textarea.value = text;
       textarea.style.position = "fixed";
       textarea.style.left = "-9999px";
       textarea.style.top = "0";
       textarea.setAttribute("readonly", "");
-      document.body.appendChild(textarea);
+      const container = focused?.closest('[role="dialog"]') ?? document.body;
+      container.appendChild(textarea);
+      textarea.focus({ preventScroll: true });
       textarea.select();
-      const successful = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      return successful;
+      return document.execCommand("copy");
     } catch {
       return false;
+    } finally {
+      textarea.remove();
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
     }
   }
   return false;
@@ -137,13 +142,13 @@ export function SampleInstallmentCalculator() {
   const anchorDate = useMemo(() => (isClient ? new Date() : null), [isClient]);
 
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const modalCopyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sendButtonRef = useRef<HTMLButtonElement>(null);
+  const modalCopyRequest = useRef(0);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      if (modalCopyTimerRef.current) clearTimeout(modalCopyTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -212,11 +217,21 @@ export function SampleInstallmentCalculator() {
     }, 3500);
   }, [inquirySummaryMessage]);
 
-  const handleOpenInquiryModal = useCallback(async () => {
-    setModalCopyState("idle");
-    await copyToClipboard(inquirySummaryMessage);
-    setIsInquiryModalOpen(true);
+  const handleCopyQuote = useCallback(async () => {
+    const request = ++modalCopyRequest.current;
+    const ok = await copyToClipboard(inquirySummaryMessage);
+    if (request === modalCopyRequest.current) {
+      setModalCopyState(ok ? "copied" : "fallback");
+    }
   }, [inquirySummaryMessage]);
+
+  function handleInquiryOpenChange(open: boolean) {
+    setIsInquiryModalOpen(open);
+    if (open) {
+      setModalCopyState("idle");
+      void handleCopyQuote();
+    }
+  }
 
   const handleResetDefaults = useCallback(() => {
     setCategory("tuition");
@@ -231,8 +246,8 @@ export function SampleInstallmentCalculator() {
     }, 3000);
   }, []);
 
-  const canDecrease = amount > MIN_AMOUNT;
-  const canIncrease = amount < MAX_AMOUNT;
+  const canDecrease = effectiveAmount > MIN_AMOUNT;
+  const canIncrease = effectiveAmount < MAX_AMOUNT;
 
   return (
     <section
@@ -254,7 +269,7 @@ export function SampleInstallmentCalculator() {
         </div>
 
         {/* Main Workbench Split: Controls + Dark-Ink Estimate Ledger */}
-        <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr] items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_0.7fr] items-start">
           {/* Left: Clean Hairline-Divided Controls Surface */}
           <div className="rounded-2xl border border-surface-line bg-surface-bg p-6 sm:p-8 space-y-7">
             {/* 1. Expense Category */}
@@ -264,6 +279,7 @@ export function SampleInstallmentCalculator() {
               </p>
               <div
                 role="radiogroup"
+                onKeyDown={handleSelectionKeys}
                 aria-label="Expense category"
                 className="flex flex-wrap gap-2"
               >
@@ -275,6 +291,7 @@ export function SampleInstallmentCalculator() {
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
+                      tabIndex={isSelected ? 0 : -1}
                       onClick={() => setCategory(item.id)}
                       className={`min-h-[44px] rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none ${
                         isSelected
@@ -298,7 +315,7 @@ export function SampleInstallmentCalculator() {
                 >
                   Amount financed (PHP)
                 </label>
-                <span className="text-xs font-semibold text-brand-charcoal-muted tabular-nums">
+                <span id="amount-range" className="text-xs font-semibold text-brand-charcoal-muted tabular-nums">
                   ₱5,000 – ₱100,000
                 </span>
               </div>
@@ -309,9 +326,7 @@ export function SampleInstallmentCalculator() {
                   variant="outline"
                   aria-label="Decrease amount"
                   disabled={!canDecrease}
-                  onClick={() =>
-                    setAmount((value) => Math.max(MIN_AMOUNT, value - AMOUNT_STEP))
-                  }
+                  onClick={() => setAmount(Math.max(MIN_AMOUNT, effectiveAmount - AMOUNT_STEP))}
                   className="h-11 w-11 shrink-0 rounded-full border-surface-line bg-white p-0 text-brand-charcoal-dark hover:bg-surface-well focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
@@ -320,24 +335,30 @@ export function SampleInstallmentCalculator() {
                   id="amount-financed"
                   type="number"
                   inputMode="numeric"
+                  enterKeyHint="done"
                   min={MIN_AMOUNT}
                   max={MAX_AMOUNT}
-                  step={AMOUNT_STEP}
+                  step={1}
                   aria-label="Amount Financed in Philippine Pesos"
+                  aria-invalid={isBelowMin || isAboveMax}
                   aria-describedby={
                     isBelowMin
-                      ? "amount-min-helper"
+                      ? "amount-range amount-min-helper"
                       : isAboveMax
-                      ? "amount-max-helper"
-                      : undefined
+                      ? "amount-range amount-max-helper"
+                      : "amount-range"
                   }
-                  value={amount === 0 ? "" : amount}
-                  onBlur={() => {
-                    if (amount < MIN_AMOUNT) {
-                      setAmount(MIN_AMOUNT);
-                    } else if (amount > MAX_AMOUNT) {
-                      setAmount(MAX_AMOUNT);
-                    }
+                  value={amount === 0 ? "" : Number.isFinite(amount) ? amount : effectiveAmount}
+                  onBlur={() => setAmount(effectiveAmount)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") event.currentTarget.blur();
+                  }}
+                  onPaste={(event) => {
+                    const text = event.clipboardData.getData("text").trim();
+                    if (!/^₱?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(text)) return;
+                    if (!/[₱,\s]/.test(text)) return;
+                    event.preventDefault();
+                    setAmount(Number(text.replace(/[₱,]/g, "")));
                   }}
                   onChange={(event) => {
                     const val = event.target.value;
@@ -350,16 +371,14 @@ export function SampleInstallmentCalculator() {
                       setAmount(nextAmount);
                     }
                   }}
-                  className="w-full min-w-0 rounded-xl border border-surface-line bg-white px-4 py-2.5 font-display text-2xl sm:text-3xl font-semibold tabular-nums text-brand-charcoal-dark outline-none transition focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 motion-reduce:transition-none"
+                  className="w-full min-w-0 rounded-xl border border-surface-line bg-white px-2 sm:px-4 py-2.5 font-display text-xl sm:text-3xl font-semibold tabular-nums text-brand-charcoal-dark outline-none transition focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 motion-reduce:transition-none"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   aria-label="Increase amount"
                   disabled={!canIncrease}
-                  onClick={() =>
-                    setAmount((value) => Math.min(MAX_AMOUNT, value + AMOUNT_STEP))
-                  }
+                  onClick={() => setAmount(Math.min(MAX_AMOUNT, effectiveAmount + AMOUNT_STEP))}
                   className="h-11 w-11 shrink-0 rounded-full border-surface-line bg-white p-0 text-brand-charcoal-dark hover:bg-surface-well focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
@@ -371,6 +390,7 @@ export function SampleInstallmentCalculator() {
                 <input
                   type="range"
                   aria-label="Slide to adjust amount financed"
+                  aria-valuetext={currency.format(effectiveAmount)}
                   min={MIN_AMOUNT}
                   max={MAX_AMOUNT}
                   step={AMOUNT_STEP}
@@ -441,6 +461,7 @@ export function SampleInstallmentCalculator() {
                 </p>
                 <div
                   role="radiogroup"
+                  onKeyDown={handleSelectionKeys}
                   aria-labelledby="tenure-label"
                   className="grid grid-cols-2 gap-2"
                 >
@@ -450,6 +471,7 @@ export function SampleInstallmentCalculator() {
                       type="button"
                       role="radio"
                       aria-checked={tenure === months}
+                      tabIndex={tenure === months ? 0 : -1}
                       variant={tenure === months ? "default" : "outline"}
                       onClick={() => setTenure(months)}
                       className={`min-h-[48px] rounded-xl text-sm sm:text-base font-semibold motion-reduce:transition-none ${
@@ -473,6 +495,7 @@ export function SampleInstallmentCalculator() {
                 </p>
                 <div
                   role="radiogroup"
+                  onKeyDown={handleSelectionKeys}
                   aria-labelledby="upfront-label"
                   className="grid grid-cols-2 gap-2"
                 >
@@ -482,6 +505,7 @@ export function SampleInstallmentCalculator() {
                       type="button"
                       role="radio"
                       aria-checked={upfrontOption === option}
+                      tabIndex={upfrontOption === option ? 0 : -1}
                       variant={upfrontOption === option ? "default" : "outline"}
                       onClick={() => setUpfrontOption(option)}
                       className={`min-h-[48px] rounded-xl text-sm sm:text-base font-semibold motion-reduce:transition-none ${
@@ -503,7 +527,7 @@ export function SampleInstallmentCalculator() {
                 type="button"
                 id="toggle-comparison-helper"
                 aria-expanded={showComparison}
-                aria-controls="comparison-breakdown-panel"
+                aria-controls={showComparison ? "comparison-breakdown-panel" : undefined}
                 onClick={() => setShowComparison((prev) => !prev)}
                 className="flex w-full min-h-[44px] items-center justify-between rounded-lg py-2 text-sm font-semibold text-brand-accent hover:text-brand-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent transition-colors motion-reduce:transition-none"
               >
@@ -575,7 +599,8 @@ export function SampleInstallmentCalculator() {
           </div>
 
           {/* Right: Dark-Ink Live Estimate Ledger */}
-          <aside
+          <div
+            role="region"
             aria-label="Live estimate summary"
             className="rounded-2xl bg-brand-charcoal-dark text-white p-6 sm:p-7 lg:sticky lg:top-28 shadow-[0_18px_48px_-16px_rgba(21,30,38,0.28)]"
           >
@@ -641,8 +666,9 @@ export function SampleInstallmentCalculator() {
 
             <div className="pt-5 space-y-2.5">
               <Button
+                ref={sendButtonRef}
+                onClick={() => handleInquiryOpenChange(true)}
                 type="button"
-                onClick={handleOpenInquiryModal}
                 className="w-full min-h-[44px] h-11 rounded-full bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold px-5 text-sm shadow-sm transition-colors motion-reduce:transition-none"
               >
                 <MessageSquare className="mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -677,7 +703,7 @@ export function SampleInstallmentCalculator() {
                 {toastMessage}
               </p>
             )}
-          </aside>
+          </div>
         </div>
 
         {/* Desktop Tabular Schedule View */}
@@ -920,9 +946,15 @@ export function SampleInstallmentCalculator() {
       </div>
 
       {/* Inquiry Confirmation Modal */}
-      <Dialog open={isInquiryModalOpen} onOpenChange={setIsInquiryModalOpen}>
-        <DialogContent className="max-w-lg bg-white border-surface-line">
-          <DialogHeader>
+      <Dialog open={isInquiryModalOpen} onOpenChange={handleInquiryOpenChange}>
+        <DialogContent
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            sendButtonRef.current?.focus({ preventScroll: true });
+          }}
+          className="max-w-lg grid-cols-1 bg-white border-surface-line p-4 sm:p-7"
+        >
+          <DialogHeader className="pr-12">
             <DialogTitle className="font-display text-2xl font-semibold text-brand-charcoal-dark">
               Review your plan summary
             </DialogTitle>
@@ -979,44 +1011,31 @@ export function SampleInstallmentCalculator() {
           </dl>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-xs font-bold text-brand-charcoal-muted">
-                Summary to paste in Messenger:
-              </p>
-              <button
-                type="button"
-                onClick={async () => {
-                  const ok = await copyToClipboard(inquirySummaryMessage);
-                  setModalCopyState(ok ? "copied" : "fallback");
-                  if (modalCopyTimerRef.current) clearTimeout(modalCopyTimerRef.current);
-                  modalCopyTimerRef.current = setTimeout(() => setModalCopyState("idle"), 2500);
-                }}
-                className="text-xs font-bold text-brand-accent hover:text-brand-accent-hover inline-flex items-center gap-1 min-h-[44px] px-2 py-1 rounded-md hover:bg-brand-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent transition-colors motion-reduce:transition-none"
-              >
-                {modalCopyState === "copied" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                    <span>Copied!</span>
-                  </>
-                ) : modalCopyState === "fallback" ? (
-                  <>
-                    <Info className="h-3.5 w-3.5 text-brand-amber" aria-hidden="true" />
-                    <span>Select text below to copy</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy again</span>
-                  </>
-                )}
-              </button>
-            </div>
-            <pre className="rounded-xl border border-surface-line bg-surface-bg p-3 text-xs font-mono text-brand-charcoal whitespace-pre-wrap leading-relaxed select-all">
+            <p className="mb-1 text-xs font-bold text-brand-charcoal-muted">
+              Summary to paste in Messenger:
+            </p>
+            <pre className="rounded-xl border border-surface-line bg-surface-bg p-3 text-xs font-mono text-brand-charcoal whitespace-pre-wrap wrap-anywhere leading-relaxed select-all">
               {inquirySummaryMessage}
             </pre>
           </div>
 
-          <DialogFooter className="mt-2">
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCopyQuote}
+              className="w-full rounded-full border-brand-accent font-semibold text-brand-accent hover:bg-brand-accent-subtle hover:text-brand-accent-hover"
+            >
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              Copy quote summary
+            </Button>
+            <p role="status" aria-live="polite" className="mt-2 text-center text-sm font-medium text-brand-charcoal">
+              {modalCopyState === "copied" && "Quote summary copied to clipboard."}
+              {modalCopyState === "fallback" && "Couldn’t copy the quote summary. Select the text above and copy it manually."}
+            </p>
+          </div>
+
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -1027,14 +1046,14 @@ export function SampleInstallmentCalculator() {
             </Button>
             <Button
               asChild
-              className="min-h-[44px] h-11 rounded-full bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold px-6 shadow-sm focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
+              className="min-h-[44px] h-auto rounded-full bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold whitespace-normal text-center px-2 sm:px-6 shadow-sm focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
             >
               <a
                 href={buildMessengerUrl(`calc_${referenceCode}`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsInquiryModalOpen(false)}
-                className="inline-flex items-center justify-center gap-2"
+                className="inline-flex items-center justify-center gap-1 sm:gap-2"
               >
                 <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Open Facebook Messenger</span>

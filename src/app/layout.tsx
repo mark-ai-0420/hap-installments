@@ -93,6 +93,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${newsreader.variable} ${sourceSans3.variable} ${ibmPlexMono.variable} font-sans scroll-smooth`}>
       <body className="font-sans antialiased bg-surface-bg text-brand-charcoal overflow-x-clip" suppressHydrationWarning>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-brand-accent focus:px-4 focus:py-3 focus:text-white"
+        >
+          Skip to main content
+        </a>
         {children}
       </body>
     </html>

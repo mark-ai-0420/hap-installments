@@ -22,7 +22,7 @@ export default function NotFound() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 sm:px-6 py-20 my-auto text-center max-w-2xl">
+      <main id="main" tabIndex={-1} className="container mx-auto px-4 sm:px-6 py-20 my-auto text-center max-w-2xl scroll-mt-20">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent mb-4">
           Error 404
         </p>
