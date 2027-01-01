@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { handleSelectionKeys } from "@/lib/selectionKeys";
 import { calculateInstallmentPlan, type Tenure, type UpfrontOption } from "@/lib/calculator";
 
 const SLIP_PRESETS: Array<{
@@ -57,6 +58,7 @@ export function HeroQuickPreview() {
 
   return (
     <div
+      role="group"
       aria-label="Interactive sample remittance slip"
       className="w-full max-w-md mx-auto lg:ml-auto lg:mr-0 rounded-2xl bg-white border border-surface-line shadow-[0_18px_48px_-16px_rgba(21,30,38,0.14)] overflow-hidden text-left"
     >
@@ -73,6 +75,7 @@ export function HeroQuickPreview() {
       {/* Category Switcher Tabs */}
       <div
         role="tablist"
+        onKeyDown={handleSelectionKeys}
         aria-label="Sample expense presets"
         className="grid grid-cols-4 border-b border-surface-line bg-surface-well/60"
       >
@@ -85,9 +88,10 @@ export function HeroQuickPreview() {
               type="button"
               role="tab"
               aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               aria-controls="slip-tabpanel"
               onClick={() => setActiveId(item.id)}
-              className={`min-h-[44px] px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent motion-reduce:transition-none ${
+              className={`min-h-[44px] px-1 sm:px-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent motion-reduce:transition-none ${
                 isActive
                   ? "bg-white text-brand-accent shadow-[inset_0_-2px_0_#145E7D]"
                   : "text-brand-charcoal-muted hover:text-brand-charcoal-dark hover:bg-white/60"
@@ -103,6 +107,7 @@ export function HeroQuickPreview() {
       <div
         id="slip-tabpanel"
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={`slip-tab-${activeId}`}
         className="p-6 space-y-5"
       >

@@ -108,11 +108,11 @@ export default function Home() {
         </div>
       </nav>
 
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 scroll-mt-20">
         {/* Hero Section — Asymmetric Editorial Split */}
         <section className="relative bg-surface-bg pt-14 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
           <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
-            <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-center">
               {/* Left Column — Authoritative Editorial Message */}
               <div className="text-center lg:text-left">
                 <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.025em] leading-[1.06] text-brand-charcoal-dark max-w-[17ch] mx-auto lg:mx-0">
