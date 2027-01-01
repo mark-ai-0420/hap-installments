@@ -5,9 +5,10 @@ import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { handleSelectionKeys } from "@/lib/selectionKeys";
 import { calculateInstallmentPlan, type Tenure, type UpfrontOption } from "@/lib/calculator";
+import { dispatchCalculatorPrefill, heroCategories, scrollToAndFocusCalculator } from "./calculator/prefill";
 
 const SLIP_PRESETS: Array<{
-  id: string;
+  id: keyof typeof heroCategories;
   label: string;
   amount: number;
   tenure: Tenure;
@@ -174,6 +175,18 @@ export function HeroQuickPreview() {
           </p>
           <Link
             href="#sample-computation"
+            onClick={(event) => {
+              // Leave modified clicks (new tab/window) to the browser's normal anchor behavior.
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+              event.preventDefault();
+              dispatchCalculatorPrefill({
+                category: heroCategories[preset.id],
+                amount: preset.amount,
+                tenure: preset.tenure,
+                upfrontOption: preset.option,
+              });
+              scrollToAndFocusCalculator();
+            }}
             className="min-h-[44px] inline-flex items-center gap-1 text-xs font-bold text-brand-accent hover:text-brand-accent-hover hover:underline shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded-md px-1"
           >
             <span>Try your amount</span>
