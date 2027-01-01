@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { handleSelectionKeys } from "@/lib/selectionKeys";
 import { buildMessengerUrl } from "@/lib/messenger";
+import { buildQuoteSummary, buildReferenceCode } from "@/lib/quoteSummary";
 import {
   AMOUNT_STEP,
   AVAILABLE_TENURES,
@@ -174,32 +175,44 @@ export function SampleInstallmentCalculator() {
 
   const effectiveAmount = schedule.effectiveAmount;
 
-  const referenceCode = useMemo(() => {
-    const planTag = upfrontOption === "A" ? "OPTA" : "OPTB";
-    const amtTag = Math.round(effectiveAmount / 1000);
-    return `HAP-${amtTag}K-${tenure}M-${planTag}`;
-  }, [effectiveAmount, tenure, upfrontOption]);
+  const referenceCode = buildReferenceCode(schedule);
+  const inquirySummaryMessage = useMemo(
+    () => buildQuoteSummary(selectedCategory.label, schedule),
+    [selectedCategory.label, schedule],
+  );
 
-  const inquirySummaryMessage = useMemo(() => {
-    const lines = [
-      `HAP INSTALLMENTS INQUIRY SUMMARY`,
-      `Reference Code: ${referenceCode}`,
-      `Category: ${selectedCategory.label}`,
-      `Amount Financed: ₱${formatPesos(effectiveAmount)}`,
-      `Tenure: ${tenure} Months`,
-      `Plan: Option ${upfrontOption} (${upfrontOption === "A" ? "1st Month Upfront" : "1-Month Service Fee Upfront"})`,
-      `Monthly Payment: ₱${formatPesos(schedule.monthlyPayment)}/mo`,
-      ...(schedule.hasFinalAdjustment
-        ? [`Final Month (Month ${tenure}): ₱${formatPesos(schedule.finalMonthPayment)} (rounded adjustment)`]
-        : []),
-      `Upfront Due: ₱${formatPesos(schedule.upfrontDue)}`,
-      `Total Installments: ₱${formatPesos(schedule.totalRepayment)}`,
-      ...(upfrontOption === "B"
-        ? [`Total Cash Out (incl. Day 0 fee): ₱${formatPesos(schedule.totalCashOut)}`]
-        : []),
-    ];
-    return lines.join("\n");
-  }, [referenceCode, selectedCategory.label, effectiveAmount, tenure, upfrontOption, schedule]);
+  const [signedRef, setSignedRef] = useState<{ query: string; ref: string } | null>(null);
+  const query = new URLSearchParams({
+    category,
+    amount: String(effectiveAmount),
+    tenure: String(tenure),
+    option: upfrontOption,
+  }).toString();
+  const messengerRef = signedRef?.query === query ? signedRef.ref : `calc_${referenceCode}`;
+
+  useEffect(() => {
+    if (!isInquiryModalOpen) return;
+
+    const controller = new AbortController();
+    async function loadRef() {
+      try {
+        const response = await fetch(`/api/messenger/ref?${query}`, { signal: controller.signal });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!controller.signal.aborted && result?.enabled === true &&
+          typeof result.ref === "string" && /^q1-[A-Za-z0-9_-]{1,97}$/.test(result.ref)) {
+          setSignedRef({ query, ref: result.ref });
+        }
+      } catch {
+        // Keep the original Messenger link if the request fails or is cancelled.
+      }
+    }
+    void loadRef();
+    return () => {
+      controller.abort();
+      setSignedRef(null);
+    };
+  }, [isInquiryModalOpen, query]);
 
   const handleCopySummary = useCallback(async () => {
     const ok = await copyToClipboard(inquirySummaryMessage);
@@ -1049,7 +1062,7 @@ export function SampleInstallmentCalculator() {
               className="min-h-[44px] h-auto rounded-full bg-brand-accent hover:bg-brand-accent-hover text-white font-semibold whitespace-normal text-center px-2 sm:px-6 shadow-sm focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
             >
               <a
-                href={buildMessengerUrl(`calc_${referenceCode}`)}
+                href={buildMessengerUrl(messengerRef)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsInquiryModalOpen(false)}
