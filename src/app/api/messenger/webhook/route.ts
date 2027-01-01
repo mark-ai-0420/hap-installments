@@ -5,28 +5,10 @@ import {
   verifyMetaSignature,
   verifyWebhookToken,
 } from "@/lib/messengerRef";
+import { buildDedupeKey, claimSharedDelivery } from "@/lib/messengerDedupe";
 import { buildMessengerQuoteReply } from "@/lib/quoteSummary";
 
 export const runtime = "nodejs";
-
-// Best-effort duplicate suppression for Meta webhook retries. Per server instance only:
-// serverless instances do not share memory, so a retry routed elsewhere can still resend.
-const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
-const DEDUPE_MAX_ENTRIES = 1000;
-const recentDeliveries = new Map<string, number>();
-
-export function claimDelivery(key: string, now = Date.now()): boolean {
-  for (const [seen, at] of recentDeliveries) {
-    if (now - at > DEDUPE_WINDOW_MS) recentDeliveries.delete(seen);
-  }
-  if (recentDeliveries.has(key)) return false;
-  if (recentDeliveries.size >= DEDUPE_MAX_ENTRIES) {
-    const oldest = recentDeliveries.keys().next().value;
-    if (oldest !== undefined) recentDeliveries.delete(oldest);
-  }
-  recentDeliveries.set(key, now);
-  return true;
-}
 
 export function GET(request: Request) {
   const config = getMessengerConfig();
@@ -78,6 +60,7 @@ export async function POST(request: Request) {
   if (body?.object !== "page") return new Response(null, { status: 404 });
 
   const sends: Promise<void>[] = [];
+  let storeUnavailable = false;
   for (const entry of Array.isArray(body.entry) ? body.entry : []) {
     if (!Array.isArray(entry?.messaging)) continue;
     for (const event of entry.messaging) {
@@ -92,12 +75,25 @@ export async function POST(request: Request) {
       const category = EXPENSE_CATEGORIES.find((item) => item.id === quote.category);
       if (!category) continue;
       const plan = calculateInstallmentPlan(quote.amount, quote.tenure, quote.option);
-      const deliveryKey = `${id}|${ref}|${typeof event.timestamp === "number" ? event.timestamp : ""}`;
-      if (!claimDelivery(deliveryKey)) continue;
+
+      // Shared atomic claim across serverless instances. On a store error, fail closed:
+      // skip the send and answer non-2xx so Meta retries later. A duplicate is worse than a delay.
+      const claim = await claimSharedDelivery(
+        buildDedupeKey(id, ref, event.timestamp, event.message?.mid),
+        config.dedupeStore,
+      );
+      if (claim === "unavailable") {
+        storeUnavailable = true;
+        console.error("Messenger quote dedupe store unavailable");
+        continue;
+      }
+      if (claim === "duplicate") continue;
+
       const text = buildMessengerQuoteReply(category.label, plan);
       sends.push(sendQuote(id, text, config.graphVersion, config.pageToken));
     }
   }
   await Promise.all(sends);
+  if (storeUnavailable) return new Response(null, { status: 503 });
   return new Response("EVENT_RECEIVED", { headers: { "Content-Type": "text/plain" } });
 }

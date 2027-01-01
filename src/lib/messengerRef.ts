@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getDedupeStoreConfig } from "./messengerDedupe";
 import {
   AVAILABLE_TENURES,
   EXPENSE_CATEGORIES,
@@ -18,12 +19,14 @@ export function getMessengerConfig() {
     MESSENGER_REF_SECRET: refSecret,
     META_GRAPH_API_VERSION: version,
   } = process.env;
+  // The shared dedupe store is required too, so automation never runs with per-instance dedupe.
+  const dedupeStore = getDedupeStoreConfig();
   if (MESSENGER_AUTOMATION_ENABLED !== "true" || !appSecret?.trim() ||
-    !verifyToken?.trim() || !pageToken?.trim() || !refSecret?.trim()) {
+    !verifyToken?.trim() || !pageToken?.trim() || !refSecret?.trim() || !dedupeStore) {
     return null;
   }
   const graphVersion = version && /^v\d+\.\d+$/.test(version) ? version : "v21.0";
-  return { appSecret, verifyToken, pageToken, refSecret, graphVersion };
+  return { appSecret, verifyToken, pageToken, refSecret, graphVersion, dedupeStore };
 }
 
 function equalBytes(actual: Buffer, expected: Buffer) {

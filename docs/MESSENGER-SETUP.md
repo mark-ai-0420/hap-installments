@@ -6,6 +6,7 @@ Automation starts off. The calculator always offers the copy button. While the s
 
 - [ ] At [Meta for Developers](https://developers.facebook.com/), create a **Business** app and add the **Messenger** product.
 - [ ] In Messenger settings, connect the HAP Installments Facebook Page and generate a **Page access token** for that Page.
+- [ ] Create a free **Upstash Redis** database (Upstash console, or the Upstash integration in the Vercel Marketplace) and copy its **REST URL** and **REST token**. The webhook uses it to skip duplicate deliveries across serverless instances.
 - [ ] Copy the **App secret** from the app’s basic settings. Generate two independent random secrets with a password manager, one for webhook verification and one for signing quote references.
 - [ ] In the HAP Installments Vercel project, open **Settings → Environment Variables**. Select **Production** for each variable below. Keep the secrets in server-only variables and store the values privately.
 
@@ -15,10 +16,12 @@ Automation starts off. The calculator always offers the copy button. While the s
 | `META_PAGE_ACCESS_TOKEN` | HAP Facebook Page access token |
 | `META_VERIFY_TOKEN` | Random webhook verification token to enter in Meta |
 | `MESSENGER_REF_SECRET` | Separate random secret for signing quote references |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST URL (`https://…`) |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
 | `META_GRAPH_API_VERSION` | Optional supported Graph API version in `v<number>.<number>` format. The default is `v21.0`. |
 
 - [ ] Confirm the selected Graph API version is supported by the app. Check the app’s Page permissions and access for the accounts that will test it. Public use may require Meta App Review and Live mode.
-- [ ] Set `MESSENGER_AUTOMATION_ENABLED` to `true` **last** in Production. Redeploy the production site. All four secrets must be present for the webhook to answer Meta’s verification request.
+- [ ] Set `MESSENGER_AUTOMATION_ENABLED` to `true` **last** in Production. Redeploy the production site. All four secrets and both Upstash variables must be present for the webhook to answer Meta’s verification request. Without the shared store, automation stays off.
 
 ## Connect the webhook
 
@@ -43,4 +46,5 @@ Meta limits `RESPONSE` messaging to the 24-hour window following an eligible use
 ## Reply content and duplicate deliveries
 
 - The automated reply is the same quote summary the calculator copies, followed by the existing site wording "All figures are sample estimates subject to document review and approval." The clipboard summary on the website is unchanged.
-- Repeated deliveries of the same referral event (same sender, ref and timestamp) are skipped within 10 minutes. This memory is per server instance, so a Meta retry handled by a different serverless instance can still send the quote twice. Shared deduplication would need a storage service.
+- Repeated deliveries of the same referral event (same sender, ref and timestamp, or message id when no timestamp is present) are skipped for 10 minutes. The check is an atomic `SET … NX EX 600` in the shared Upstash Redis store, so it holds across serverless instances. Only a SHA-256 hash of those values is stored, never the raw sender id.
+- If the shared store is unreachable or returns an error, the webhook does not send the quote, logs only a generic error and answers HTTP 503 so Meta retries the delivery later.

@@ -16,9 +16,50 @@ const env = {
   META_PAGE_ACCESS_TOKEN: "test-page-token",
   MESSENGER_REF_SECRET: "test-ref-secret",
   META_GRAPH_API_VERSION: "v22.0",
+  UPSTASH_REDIS_REST_URL: "https://fake-upstash.test",
+  UPSTASH_REDIS_REST_TOKEN: "test-upstash-token",
 };
+
+// Fake shared store: applies SET key 1 NX EX atomically, like Upstash over REST.
+function createFakeStore() {
+  const keys = new Map();
+  const commands = [];
+  const state = { fail: false };
+  async function handle(url, init) {
+    commands.push({ url, init, command: JSON.parse(init.body) });
+    if (state.fail) throw new Error("store offline");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const [op, key, value, nx, ex, ttl] = JSON.parse(init.body);
+    if (op !== "SET" || value !== "1" || nx !== "NX" || ex !== "EX" || ttl !== 600) {
+      return Response.json({ error: "unexpected command" });
+    }
+    if (keys.has(key)) return Response.json({ result: null });
+    keys.set(key, value);
+    return Response.json({ result: "OK" });
+  }
+  return { keys, commands, state, handle };
+}
+
+let store = createFakeStore();
+const graphCalls = [];
+let graphHandler = async () => new Response();
+
+// Routes Upstash REST calls to the fake store and Graph API calls to the recorded sender.
+globalThis.fetch = async (url, init) => {
+  if (String(url) === process.env.UPSTASH_REDIS_REST_URL || String(url) === "https://fake-upstash.test") {
+    return store.handle(url, init);
+  }
+  graphCalls.push({ url: String(url), init });
+  return graphHandler(url, init);
+};
+
 const original = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));
-beforeEach(() => Object.assign(process.env, env));
+beforeEach(() => {
+  Object.assign(process.env, env);
+  store = createFakeStore();
+  graphCalls.length = 0;
+  graphHandler = async () => new Response();
+});
 afterEach(() => {
   for (const [key, value] of Object.entries(original)) {
     if (value === undefined) delete process.env[key];
@@ -130,8 +171,7 @@ async function getRef(params) {
   return result.json();
 }
 
-test("disabled flag or missing credentials disable all routes", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => new Response());
+test("disabled flag or missing credentials disable all routes", async () => {
   for (const key of Object.keys(env).filter((key) => key !== "META_GRAPH_API_VERSION")) {
     for (const value of [undefined, "", " "]) {
       if (value === undefined) delete process.env[key];
@@ -144,7 +184,7 @@ test("disabled flag or missing credentials disable all routes", async (t) => {
   }
   process.env.MESSENGER_AUTOMATION_ENABLED = "TRUE";
   assert.equal((await post(page)).status, 404);
-  assert.equal(send.mock.callCount(), 0);
+  assert.equal(graphCalls.length, 0);
 });
 
 test("ref route signs only valid input", async () => {
@@ -167,17 +207,15 @@ test("GET verifies the subscription challenge", async () => {
   }
 });
 
-test("POST rejects invalid signatures before parsing, bad JSON and non-page objects", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => new Response());
+test("POST rejects invalid signatures before parsing, bad JSON and non-page objects", async () => {
   assert.equal((await post(page, signature("tampered"))).status, 403);
   assert.equal((await post("{", "bad")).status, 403);
   assert.equal((await post("{")).status, 400);
   assert.equal((await post({ object: "other" })).status, 404);
-  assert.equal(send.mock.callCount(), 0);
+  assert.equal(graphCalls.length, 0);
 });
 
-test("POST delivers exact quotes for all referral locations across entries", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => new Response());
+test("POST delivers exact quotes for all referral locations across entries", async () => {
   const events = [
     referral,
     { sender: { id: "test-postback" }, postback: { referral: { ref } } },
@@ -186,9 +224,9 @@ test("POST delivers exact quotes for all referral locations across entries", asy
   const response = await post({ object: "page", entry: events.map((event) => ({ messaging: [event] })) });
   assert.equal(response.status, 200);
   assert.equal(await response.text(), "EVENT_RECEIVED");
-  assert.equal(send.mock.callCount(), events.length);
-  for (const [index, call] of send.mock.calls.entries()) {
-    const [url, init] = call.arguments;
+  assert.equal(graphCalls.length, events.length);
+  for (const [index, call] of graphCalls.entries()) {
+    const { url, init } = call;
     assert.equal(url, "https://graph.facebook.com/v22.0/me/messages");
     assert.equal(init.method, "POST");
     assert.equal(init.headers.Authorization, "Bearer test-page-token");
@@ -199,8 +237,7 @@ test("POST delivers exact quotes for all referral locations across entries", asy
   }
 });
 
-test("POST ignores irrelevant events and unusable refs", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => new Response());
+test("POST ignores irrelevant events and unusable refs", async () => {
   const messaging = [
     { ...referral, message: { is_echo: true } }, { ...referral, delivery: {} },
     { ...referral, read: {} }, { ...referral, sender: {} }, { ...referral, sender: { id: "" } },
@@ -210,24 +247,24 @@ test("POST ignores irrelevant events and unusable refs", async (t) => {
   const result = await post({ object: "page", entry: [null, {}, { messaging }] });
   assert.equal(result.status, 200);
   assert.equal(await result.text(), "EVENT_RECEIVED");
-  assert.equal(send.mock.callCount(), 0);
+  assert.equal(graphCalls.length, 0);
 });
 
 test("Send API failures are acknowledged with generic logging and a safe default version", async (t) => {
   const log = t.mock.method(console, "error", () => {});
-  const send = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 500 }));
+  graphHandler = async () => new Response(null, { status: 500 });
   delete process.env.META_GRAPH_API_VERSION;
   const failed = await post({ object: "page", entry: [{ messaging: [{ ...referral, timestamp: 1 }] }] });
   assert.equal(failed.status, 200);
   assert.equal(await failed.text(), "EVENT_RECEIVED");
   process.env.META_GRAPH_API_VERSION = "invalid/path";
-  send.mock.mockImplementation(async () => { throw new Error("private details"); });
+  graphHandler = async () => { throw new Error("private details"); };
   const rejected = await post({ object: "page", entry: [{ messaging: [{ ...referral, timestamp: 2 }] }] });
   assert.equal(rejected.status, 200);
   assert.equal(await rejected.text(), "EVENT_RECEIVED");
-  assert.equal(send.mock.callCount(), 2);
-  for (const call of send.mock.calls) {
-    assert.equal(call.arguments[0], "https://graph.facebook.com/v21.0/me/messages");
+  assert.equal(graphCalls.length, 2);
+  for (const call of graphCalls) {
+    assert.equal(call.url, "https://graph.facebook.com/v21.0/me/messages");
   }
   assert.deepEqual(log.mock.calls.map((call) => call.arguments), [
     ["Messenger quote delivery failed"], ["Messenger quote delivery failed"],
@@ -241,13 +278,90 @@ test("automated reply keeps the clipboard summary and adds the existing sample-e
   assert.equal(buildQuoteSummary("Tuition & Review", plan), tuitionSummary);
 });
 
-test("POST sends a repeated referral delivery only once", async (t) => {
-  const send = t.mock.method(globalThis, "fetch", async () => new Response());
+test("POST sends a repeated referral delivery only once", async () => {
   const repeated = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "test-retry" }, timestamp: 1700000000000 }] }] };
   assert.equal((await post(repeated)).status, 200);
   assert.equal((await post(repeated)).status, 200);
-  assert.equal(send.mock.callCount(), 1);
+  assert.equal(graphCalls.length, 1);
   const later = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "test-retry" }, timestamp: 1700000060000 }] }] };
   assert.equal((await post(later)).status, 200);
-  assert.equal(send.mock.callCount(), 2);
+  assert.equal(graphCalls.length, 2);
+});
+
+test("missing or non-HTTPS shared dedupe store keeps automation off", async () => {
+  for (const key of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) {
+    for (const value of [undefined, "", " "]) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+      assert.deepEqual(await getRef(quote), { enabled: false });
+      assert.equal(webhook.GET(challenge).status, 404);
+      assert.equal((await post(page)).status, 404);
+    }
+    process.env[key] = env[key];
+  }
+  process.env.UPSTASH_REDIS_REST_URL = "http://fake-upstash.test";
+  assert.deepEqual(await getRef(quote), { enabled: false });
+  assert.equal((await post(page)).status, 404);
+  assert.equal(graphCalls.length, 0);
+  assert.equal(store.commands.length, 0);
+});
+
+test("dedupe uses an atomic SET NX EX 600 on a hash that never contains the sender id", async () => {
+  const event = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "psid-1234567890" }, timestamp: 1700000000000 }] }] };
+  assert.equal((await post(event)).status, 200);
+  assert.equal(graphCalls.length, 1);
+  assert.equal(store.commands.length, 1);
+  const [{ url, init, command }] = store.commands;
+  assert.equal(url, env.UPSTASH_REDIS_REST_URL);
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers.Authorization, "Bearer test-upstash-token");
+  assert.deepEqual([command[0], command[2], command[3], command[4], command[5]], ["SET", "1", "NX", "EX", 600]);
+  assert.match(command[1], /^hap:messenger:dedupe:[a-f0-9]{64}$/);
+  for (const key of store.keys.keys()) {
+    assert.ok(!key.includes("psid-1234567890"));
+    assert.ok(!key.includes(ref));
+  }
+});
+
+test("two concurrent deliveries of the same referral send the quote only once", async () => {
+  const repeated = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "test-concurrent" }, timestamp: 1700000000000 }] }] };
+  const results = await Promise.all([post(repeated), post(repeated)]);
+  assert.deepEqual(results.map((result) => result.status), [200, 200]);
+  assert.equal(store.commands.length, 2);
+  assert.equal(graphCalls.length, 1);
+});
+
+test("a retry with the same message id and no timestamp is deduplicated", async () => {
+  const withMid = { object: "page", entry: [{ messaging: [{ sender: { id: "test-mid" }, message: { mid: "mid.abc", referral: { ref } } }] }] };
+  assert.equal((await post(withMid)).status, 200);
+  assert.equal((await post(withMid)).status, 200);
+  assert.equal(graphCalls.length, 1);
+  const otherMid = { object: "page", entry: [{ messaging: [{ sender: { id: "test-mid" }, message: { mid: "mid.def", referral: { ref } } }] }] };
+  assert.equal((await post(otherMid)).status, 200);
+  assert.equal(graphCalls.length, 2);
+});
+
+test("dedupe store errors fail closed without sending and ask Meta to retry", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  const event = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "test-store-down" }, timestamp: 5 }] }] };
+  store.state.fail = true;
+  const down = await post(event);
+  assert.equal(down.status, 503);
+  assert.equal(graphCalls.length, 0);
+
+  store.state.fail = false;
+  const original = store.handle;
+  store.handle = async () => new Response("nope", { status: 500 });
+  assert.equal((await post(event)).status, 503);
+  store.handle = async () => Response.json({ error: "ERR unauthorized" });
+  assert.equal((await post(event)).status, 503);
+  store.handle = async () => Response.json({ result: "WEIRD" });
+  assert.equal((await post(event)).status, 503);
+  store.handle = original;
+  assert.equal(graphCalls.length, 0);
+  assert.deepEqual(log.mock.calls.map((call) => call.arguments), Array(4).fill(["Messenger quote dedupe store unavailable"]));
+
+  // Meta's retry succeeds once the store is back.
+  assert.equal((await post(event)).status, 200);
+  assert.equal(graphCalls.length, 1);
 });
