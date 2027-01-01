@@ -213,3 +213,39 @@
     transition-duration: 0s !important;
   }
 }
+
+/*
+ * Metric-adjusted fallbacks for browsers without Times New Roman / Arial
+ * (Linux, Android, ChromeOS). next/font's generated fallback faces only list
+ * local("Times New Roman") / local("Arial"), so elsewhere the fallback was skipped
+ * and text reflowed when the web font swapped in. These list metric-compatible
+ * local fonts (Tinos, Liberation Serif, Arimo, Liberation Sans) with the same
+ * overrides next/font generates. Browsers that have Times New Roman / Arial keep
+ * next/font's own face.
+ */
+@font-face {
+  font-family: "Newsreader Fallback";
+  src: local("Times New Roman"), local("Tinos"), local("Liberation Serif");
+  ascent-override: 69.68%;
+  descent-override: 25.12%;
+  line-gap-override: 0%;
+  size-adjust: 105.48%;
+}
+
+@font-face {
+  font-family: "Source Sans 3 Fallback";
+  src: local("Arial"), local("Arimo"), local("Liberation Sans");
+  ascent-override: 109.21%;
+  descent-override: 42.66%;
+  line-gap-override: 0%;
+  size-adjust: 93.76%;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono Fallback";
+  src: local("Arial"), local("Arimo"), local("Liberation Sans");
+  ascent-override: 76.16%;
+  descent-override: 20.43%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
