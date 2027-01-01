@@ -115,7 +115,7 @@ export default function Home() {
             <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 lg:gap-14 items-center">
               {/* Left Column — Authoritative Editorial Message */}
               <div className="text-center lg:text-left">
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.025em] leading-[1.06] text-brand-charcoal-dark max-w-[17ch] mx-auto lg:mx-0">
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold tracking-[-0.025em] leading-[1.06] text-brand-charcoal-dark max-w-[17ch] sm:max-w-[10.3785em] mx-auto lg:mx-0">
                   Tuition, travel &amp; home essentials,{" "}
                   <span className="text-brand-accent font-semibold">
                     paid monthly.
