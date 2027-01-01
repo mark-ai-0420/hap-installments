@@ -28,3 +28,17 @@ export function buildQuoteSummary(categoryLabel: string, plan: InstallmentPlanRe
   }
   return lines.join("\n");
 }
+
+/**
+ * Existing site wording (calculator "Plan terms"), appended only to the automated
+ * Messenger reply so a business-issued breakdown keeps its sample-estimate label.
+ * The clipboard summary itself is unchanged.
+ */
+export const SAMPLE_ESTIMATE_NOTICE =
+  "All figures are sample estimates subject to document review and approval.";
+
+export function buildMessengerQuoteReply(categoryLabel: string, plan: InstallmentPlanResult) {
+  return `${buildQuoteSummary(categoryLabel, plan)}
+
+${SAMPLE_ESTIMATE_NOTICE}`;
+}

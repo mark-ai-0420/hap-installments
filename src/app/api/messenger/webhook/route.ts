@@ -5,9 +5,28 @@ import {
   verifyMetaSignature,
   verifyWebhookToken,
 } from "@/lib/messengerRef";
-import { buildQuoteSummary } from "@/lib/quoteSummary";
+import { buildMessengerQuoteReply } from "@/lib/quoteSummary";
 
 export const runtime = "nodejs";
+
+// Best-effort duplicate suppression for Meta webhook retries. Per server instance only:
+// serverless instances do not share memory, so a retry routed elsewhere can still resend.
+const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
+const DEDUPE_MAX_ENTRIES = 1000;
+const recentDeliveries = new Map<string, number>();
+
+export function claimDelivery(key: string, now = Date.now()): boolean {
+  for (const [seen, at] of recentDeliveries) {
+    if (now - at > DEDUPE_WINDOW_MS) recentDeliveries.delete(seen);
+  }
+  if (recentDeliveries.has(key)) return false;
+  if (recentDeliveries.size >= DEDUPE_MAX_ENTRIES) {
+    const oldest = recentDeliveries.keys().next().value;
+    if (oldest !== undefined) recentDeliveries.delete(oldest);
+  }
+  recentDeliveries.set(key, now);
+  return true;
+}
 
 export function GET(request: Request) {
   const config = getMessengerConfig();
@@ -73,7 +92,9 @@ export async function POST(request: Request) {
       const category = EXPENSE_CATEGORIES.find((item) => item.id === quote.category);
       if (!category) continue;
       const plan = calculateInstallmentPlan(quote.amount, quote.tenure, quote.option);
-      const text = buildQuoteSummary(category.label, plan);
+      const deliveryKey = `${id}|${ref}|${typeof event.timestamp === "number" ? event.timestamp : ""}`;
+      if (!claimDelivery(deliveryKey)) continue;
+      const text = buildMessengerQuoteReply(category.label, plan);
       sends.push(sendQuote(id, text, config.graphVersion, config.pageToken));
     }
   }

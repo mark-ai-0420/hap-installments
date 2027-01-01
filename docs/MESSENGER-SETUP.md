@@ -39,3 +39,8 @@ Meta limits `RESPONSE` messaging to the 24-hour window following an eligible use
 
 - [ ] Set `MESSENGER_AUTOMATION_ENABLED` to `false` in Vercel Production and redeploy.
 - [ ] Reopen the calculator and confirm the link uses `calc_…` again. The ref endpoint returns `{"enabled":false}` and both webhook methods return HTTP 404.
+
+## Reply content and duplicate deliveries
+
+- The automated reply is the same quote summary the calculator copies, followed by the existing site wording "All figures are sample estimates subject to document review and approval." The clipboard summary on the website is unchanged.
+- Repeated deliveries of the same referral event (same sender, ref and timestamp) are skipped within 10 minutes. This memory is per server instance, so a Meta retry handled by a different serverless instance can still send the quote twice. Shared deduplication would need a storage service.

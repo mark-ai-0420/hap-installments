@@ -4,7 +4,7 @@ import { afterEach, beforeEach, test } from "node:test";
 import { loadTsModule } from "./load-ts.mjs";
 
 const { calculateInstallmentPlan, EXPENSE_CATEGORIES } = loadTsModule("src/lib/calculator.ts");
-const { buildQuoteSummary, buildReferenceCode } = loadTsModule("src/lib/quoteSummary.ts");
+const { buildQuoteSummary, buildReferenceCode, buildMessengerQuoteReply, SAMPLE_ESTIMATE_NOTICE } = loadTsModule("src/lib/quoteSummary.ts");
 const { encodeSignedQuoteRef, decodeSignedQuoteRef, verifyMetaSignature } = loadTsModule("src/lib/messengerRef.ts");
 const refRoute = loadTsModule("src/app/api/messenger/ref/route.ts");
 const webhook = loadTsModule("src/app/api/messenger/webhook/route.ts");
@@ -194,7 +194,7 @@ test("POST delivers exact quotes for all referral locations across entries", asy
     assert.equal(init.headers.Authorization, "Bearer test-page-token");
     assert.equal(init.headers["Content-Type"], "application/json");
     assert.deepEqual(JSON.parse(init.body), {
-      recipient: events[index].sender, messaging_type: "RESPONSE", message: { text: tuitionSummary },
+      recipient: events[index].sender, messaging_type: "RESPONSE", message: { text: `${tuitionSummary}\n\n${SAMPLE_ESTIMATE_NOTICE}` },
     });
   }
 });
@@ -217,12 +217,12 @@ test("Send API failures are acknowledged with generic logging and a safe default
   const log = t.mock.method(console, "error", () => {});
   const send = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 500 }));
   delete process.env.META_GRAPH_API_VERSION;
-  const failed = await post(page);
+  const failed = await post({ object: "page", entry: [{ messaging: [{ ...referral, timestamp: 1 }] }] });
   assert.equal(failed.status, 200);
   assert.equal(await failed.text(), "EVENT_RECEIVED");
   process.env.META_GRAPH_API_VERSION = "invalid/path";
   send.mock.mockImplementation(async () => { throw new Error("private details"); });
-  const rejected = await post(page);
+  const rejected = await post({ object: "page", entry: [{ messaging: [{ ...referral, timestamp: 2 }] }] });
   assert.equal(rejected.status, 200);
   assert.equal(await rejected.text(), "EVENT_RECEIVED");
   assert.equal(send.mock.callCount(), 2);
@@ -232,4 +232,22 @@ test("Send API failures are acknowledged with generic logging and a safe default
   assert.deepEqual(log.mock.calls.map((call) => call.arguments), [
     ["Messenger quote delivery failed"], ["Messenger quote delivery failed"],
   ]);
+});
+
+test("automated reply keeps the clipboard summary and adds the existing sample-estimate notice", () => {
+  const plan = calculateInstallmentPlan(17000, 6, "A");
+  assert.equal(SAMPLE_ESTIMATE_NOTICE, "All figures are sample estimates subject to document review and approval.");
+  assert.equal(buildMessengerQuoteReply("Tuition & Review", plan), `${buildQuoteSummary("Tuition & Review", plan)}\n\n${SAMPLE_ESTIMATE_NOTICE}`);
+  assert.equal(buildQuoteSummary("Tuition & Review", plan), tuitionSummary);
+});
+
+test("POST sends a repeated referral delivery only once", async (t) => {
+  const send = t.mock.method(globalThis, "fetch", async () => new Response());
+  const repeated = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "test-retry" }, timestamp: 1700000000000 }] }] };
+  assert.equal((await post(repeated)).status, 200);
+  assert.equal((await post(repeated)).status, 200);
+  assert.equal(send.mock.callCount(), 1);
+  const later = { object: "page", entry: [{ messaging: [{ ...referral, sender: { id: "test-retry" }, timestamp: 1700000060000 }] }] };
+  assert.equal((await post(later)).status, 200);
+  assert.equal(send.mock.callCount(), 2);
 });
