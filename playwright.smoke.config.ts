@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL,
     headless: true,
+    // Test browser only: lets the axe script load under the production CSP, which is unchanged.
+    bypassCSP: true,
     // CI uses Playwright's bundled Chromium; set CHROME_PATH to reuse a local Chrome.
     ...(process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : {}),
   },

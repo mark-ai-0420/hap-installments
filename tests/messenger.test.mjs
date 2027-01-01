@@ -24,11 +24,17 @@ const env = {
 function createFakeStore() {
   const keys = new Map();
   const commands = [];
-  const state = { fail: false };
+  const state = { fail: false, delay: 5, inFlight: 0, maxInFlight: 0 };
   async function handle(url, init) {
     commands.push({ url, init, command: JSON.parse(init.body) });
+    state.inFlight += 1;
+    state.maxInFlight = Math.max(state.maxInFlight, state.inFlight);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, state.delay));
+    } finally {
+      state.inFlight -= 1;
+    }
     if (state.fail) throw new Error("store offline");
-    await new Promise((resolve) => setTimeout(resolve, 5));
     const [op, key, value, nx, ex, ttl] = JSON.parse(init.body);
     if (op !== "SET" || value !== "1" || nx !== "NX" || ex !== "EX" || ttl !== 600) {
       return Response.json({ error: "unexpected command" });
@@ -384,4 +390,62 @@ test("dedupe store errors fail closed without sending and ask Meta to retry", as
   // Meta's retry succeeds once the store is back.
   assert.equal((await post(event)).status, 200);
   assert.equal(graphCalls.length, 1);
+});
+
+function batchOf(count, prefix) {
+  return {
+    object: "page",
+    entry: [{
+      messaging: Array.from({ length: count }, (_, index) => ({
+        ...referral,
+        sender: { id: prefix + "-" + index },
+        timestamp: 1000 + index,
+      })),
+    }],
+  };
+}
+
+test("a six-event batch claims in parallel and acknowledges within the budget", async () => {
+  store.state.delay = 800;
+  const started = Date.now();
+  const response = await post(batchOf(6, "batch-slow"));
+  const elapsed = Date.now() - started;
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), "EVENT_RECEIVED");
+  assert.equal(graphCalls.length, 6);
+  assert.equal(store.commands.length, 6);
+  assert.ok(store.state.maxInFlight > 1, "claims ran one after another");
+  assert.ok(store.state.maxInFlight <= 4, "more than four claims ran at once");
+  assert.ok(elapsed < 3000, "six-event batch took " + elapsed + "ms");
+});
+
+test("a repeated event inside one batch still sends the quote only once", async () => {
+  const repeated = { ...referral, sender: { id: "batch-repeat" }, timestamp: 42 };
+  const response = await post({ object: "page", entry: [{ messaging: [repeated, repeated, repeated] }] });
+  assert.equal(response.status, 200);
+  assert.equal(graphCalls.length, 1);
+});
+
+test("a failing store on a six-event batch sends nothing, asks for a retry, and stays within the budget", async (t) => {
+  t.mock.method(console, "error", () => {});
+  store.state.fail = true;
+  store.state.delay = 1500;
+  const started = Date.now();
+  const response = await post(batchOf(6, "batch-down"));
+  const elapsed = Date.now() - started;
+  assert.equal(response.status, 503);
+  assert.equal(graphCalls.length, 0);
+  assert.ok(elapsed < 3200, "failing store held the webhook for " + elapsed + "ms");
+});
+
+test("a store slower than the budget defers unclaimed events instead of holding the acknowledgment", async (t) => {
+  t.mock.method(console, "error", () => {});
+  store.state.delay = 2600;
+  const started = Date.now();
+  const response = await post(batchOf(6, "batch-veryslow"));
+  const elapsed = Date.now() - started;
+  assert.equal(response.status, 503);
+  assert.ok(store.commands.length <= 4, "started claims beyond the first parallel group");
+  assert.ok(graphCalls.length <= 4);
+  assert.ok(elapsed < 3200, "slow store held the webhook for " + elapsed + "ms");
 });
