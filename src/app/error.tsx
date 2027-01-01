@@ -19,7 +19,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-surface-bg flex flex-col justify-center items-center px-4 sm:px-6 py-16 text-center text-brand-charcoal">
+    <div id="main" tabIndex={-1} className="min-h-screen bg-surface-bg flex flex-col justify-center items-center px-4 sm:px-6 py-16 text-center text-brand-charcoal">
       <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-2xl border border-surface-line">
         <div className="w-12 h-12 rounded-xl bg-brand-amber-subtle border border-brand-amber/20 text-brand-amber flex items-center justify-center mx-auto mb-5">
           <AlertCircle className="w-6 h-6" aria-hidden="true" />

@@ -16,9 +16,9 @@ export default function PrivacyPolicyPage() {
         <div className="flex flex-col min-h-screen font-sans text-brand-charcoal bg-surface-bg">
             {/* Navigation */}
             <nav className="sticky top-0 z-50 w-full border-b border-surface-line bg-surface-bg/92 backdrop-blur-md">
-                <div className="container mx-auto px-6 h-20 flex items-center justify-between">
+                <div className="container mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-2">
                     <LogoLink className="transition-opacity hover:opacity-85" />
-                    <Button asChild className="bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-6 py-2.5 min-h-[44px] shadow-sm transition-colors motion-reduce:transition-none">
+                    <Button asChild className="bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-3 sm:px-6 py-2.5 min-h-[44px] shrink whitespace-normal text-center text-xs sm:text-sm shadow-sm transition-colors motion-reduce:transition-none">
                         <a href={buildMessengerUrl("privacy_nav")} target="_blank" rel="noopener noreferrer">
                             Inquire on Messenger
                         </a>
@@ -26,12 +26,12 @@ export default function PrivacyPolicyPage() {
                 </div>
             </nav>
 
-            <main className="flex-1">
+            <main id="main" tabIndex={-1} className="flex-1 scroll-mt-20">
                 <div className="container mx-auto px-6 py-16 md:py-24 max-w-3xl">
                     <h1 className="font-display text-4xl md:text-5xl font-semibold text-brand-charcoal-dark tracking-[-0.02em] mb-4">
                         Privacy Policy
                     </h1>
-                    <p className="text-slate-500 font-medium mb-12 text-lg">Last updated: December 2026</p>
+                    <p className="text-slate-600 font-medium mb-12 text-lg">Last updated: December 2026</p>
 
                     <div className="prose prose-slate max-w-none space-y-10 text-slate-600 leading-relaxed">
                         <p className="text-lg">
