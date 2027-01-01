@@ -6,6 +6,7 @@ import { FACEBOOK_PAGE_URL, buildMessengerUrl } from "@/lib/messenger";
 
 export const metadata: Metadata = {
     title: "Terms of Service",
+    alternates: { canonical: "/terms-of-service" },
     description:
         "HAP Installments Terms of Service — understand the terms governing our installment plans for tuition, travel, home appliances, furniture, and gadgets.",
 };

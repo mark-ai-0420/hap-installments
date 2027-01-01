@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoLink } from "@/components/LogoLink";
 import { MobileNav } from "@/components/MobileNav";
@@ -66,6 +67,10 @@ const STEPS = [
     desc: "Once approved, we remit directly to your school, store, or agency. You pay fixed monthly installments.",
   },
 ];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

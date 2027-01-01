@@ -25,6 +25,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hap-installments.vercel.app'),
+  alternates: { canonical: "/" },
   title: {
     default: "HAP Installments | Fixed 3 & 6-Month Payments in PH",
     template: "%s | HAP Installments"
