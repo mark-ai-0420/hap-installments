@@ -6,6 +6,7 @@ import { FACEBOOK_PAGE_URL, buildMessengerUrl } from "@/lib/messenger";
 
 export const metadata: Metadata = {
     title: "Privacy Policy",
+    alternates: { canonical: "/privacy-policy" },
     description:
         "HAP Installments Privacy Policy — how we collect, use, and protect your personal information in the Philippines.",
 };
