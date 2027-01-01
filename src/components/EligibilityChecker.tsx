@@ -18,9 +18,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildMessengerUrl } from "@/lib/messenger";
+import { handleSelectionKeys } from "@/lib/selectionKeys";
+import { dispatchCalculatorPrefill, eligibilityCategories, scrollToAndFocusCalculator } from "./calculator/prefill";
 
 interface ExpenseOption {
-  id: string;
+  id: keyof typeof eligibilityCategories;
   title: string;
   subtitle: string;
   icon: typeof GraduationCap;
@@ -69,14 +71,14 @@ type BillStatus = "ready" | "waiting";
 
 export function EligibilityChecker() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [selectedExpense, setSelectedExpense] = useState<string | null>(null);
+  const [selectedExpense, setSelectedExpense] = useState<ExpenseOption["id"] | null>(null);
   const [billStatus, setBillStatus] = useState<BillStatus | null>(null);
 
   const selectedExpenseObj = EXPENSE_OPTIONS.find(
     (opt) => opt.id === selectedExpense
   );
 
-  const handleSelectExpense = (id: string) => {
+  const handleSelectExpense = (id: ExpenseOption["id"]) => {
     setSelectedExpense(id);
   };
 
@@ -89,6 +91,21 @@ export function EligibilityChecker() {
     setSelectedExpense(null);
     setBillStatus(null);
   };
+
+  const sampleComputationButton = (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => {
+        if (!selectedExpense) return;
+        dispatchCalculatorPrefill({ category: eligibilityCategories[selectedExpense] });
+        scrollToAndFocusCalculator();
+      }}
+      className="w-full sm:w-auto h-auto whitespace-normal rounded-full px-6 py-3 min-h-[48px] font-semibold text-slate-700 border-slate-300 hover:bg-white transition-colors focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
+    >
+      See sample computation
+    </Button>
+  );
 
   return (
     <section
@@ -197,10 +214,11 @@ export function EligibilityChecker() {
 
               <div
                 role="radiogroup"
+                onKeyDown={handleSelectionKeys}
                 aria-label="Expense type options"
                 className="grid sm:grid-cols-2 gap-4 mb-8"
               >
-                {EXPENSE_OPTIONS.map((option) => {
+                {EXPENSE_OPTIONS.map((option, index) => {
                   const Icon = option.icon;
                   const isSelected = selectedExpense === option.id;
 
@@ -210,6 +228,7 @@ export function EligibilityChecker() {
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
+                      tabIndex={isSelected || (!selectedExpense && index === 0) ? 0 : -1}
                       onClick={() => handleSelectExpense(option.id)}
                       className={`flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
                         isSelected
@@ -279,6 +298,7 @@ export function EligibilityChecker() {
 
               <div
                 role="radiogroup"
+                onKeyDown={handleSelectionKeys}
                 aria-label="Billing document status"
                 className="space-y-4 mb-8"
               >
@@ -287,6 +307,7 @@ export function EligibilityChecker() {
                   type="button"
                   role="radio"
                   aria-checked={billStatus === "ready"}
+                  tabIndex={billStatus === "waiting" ? -1 : 0}
                   onClick={() => handleSelectBillStatus("ready")}
                   className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
                     billStatus === "ready"
@@ -334,6 +355,7 @@ export function EligibilityChecker() {
                   type="button"
                   role="radio"
                   aria-checked={billStatus === "waiting"}
+                  tabIndex={billStatus === "waiting" ? 0 : -1}
                   onClick={() => handleSelectBillStatus("waiting")}
                   className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left min-h-[56px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 motion-reduce:transition-none ${
                     billStatus === "waiting"
@@ -467,7 +489,7 @@ export function EligibilityChecker() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
+                  <div className="flex flex-col sm:flex-row flex-wrap items-center gap-4 pt-2">
                     <Button
                       asChild
                       className="w-full sm:w-auto h-11 whitespace-normal bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-6 min-h-[44px] font-semibold shadow-sm transition-colors motion-reduce:transition-none"
@@ -485,6 +507,7 @@ export function EligibilityChecker() {
                         />
                       </a>
                     </Button>
+                    {sampleComputationButton}
                     <Button
                       type="button"
                       variant="outline"
@@ -552,7 +575,7 @@ export function EligibilityChecker() {
                   </div>
 
                   {/* Consultation remains available before the official bill arrives. */}
-                  <div className="flex flex-col sm:flex-row items-center gap-4 pt-2">
+                  <div className="flex flex-col sm:flex-row flex-wrap items-center gap-4 pt-2">
                     <Button
                       asChild
                       className="w-full sm:w-auto h-11 whitespace-normal bg-brand-accent hover:bg-brand-accent-hover text-white rounded-full px-6 min-h-[44px] font-semibold shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-brand-accent motion-reduce:transition-none"
@@ -567,6 +590,7 @@ export function EligibilityChecker() {
                         <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
                       </a>
                     </Button>
+                    {sampleComputationButton}
                     <Button
                       type="button"
                       variant="outline"
