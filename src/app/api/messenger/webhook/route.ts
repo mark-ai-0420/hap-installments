@@ -14,10 +14,6 @@ export const runtime = "nodejs";
 const SEND_TIMEOUT_MS = 3000;
 // Whole-handler budget so Meta gets its acknowledgment quickly whatever the batch size.
 const WEBHOOK_BUDGET_MS = 3000;
-// Independent referral events are claimed and answered in parallel, a few at a time.
-const CLAIM_CONCURRENCY = 4;
-// Do not start another claim unless a full store timeout still fits in the budget.
-const MIN_CLAIM_WINDOW_MS = 2000;
 
 export function GET(request: Request) {
   const config = getMessengerConfig();
@@ -95,12 +91,12 @@ export async function POST(request: Request) {
 
   const { dedupeStore, graphVersion, pageToken } = config;
   const deadline = Date.now() + WEBHOOK_BUDGET_MS;
-  let nextJob = 0;
   let storeUnavailable = false;
-  let deferred = false;
 
   // Shared atomic claim across serverless instances. On a store error, fail closed:
   // skip the send and answer non-2xx so Meta retries later. A duplicate is worse than a delay.
+  // Every event in the batch starts at once, so a retry never spends its budget
+  // re-checking events that an earlier delivery already claimed before reaching new ones.
   async function runJob(job: QuoteJob) {
     const claim = await claimSharedDelivery(job.key, dedupeStore);
     if (claim === "unavailable") {
@@ -113,21 +109,7 @@ export async function POST(request: Request) {
     await sendQuote(job.id, job.text, graphVersion, pageToken, Math.max(1, Math.min(SEND_TIMEOUT_MS, remaining)));
   }
 
-  async function worker() {
-    while (nextJob < jobs.length) {
-      if (deadline - Date.now() < MIN_CLAIM_WINDOW_MS) {
-        // Leave unclaimed events for Meta's retry instead of holding the acknowledgment.
-        deferred = true;
-        return;
-      }
-      const job = jobs[nextJob++];
-      await runJob(job);
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.min(CLAIM_CONCURRENCY, jobs.length) }, () => worker()));
-  if (nextJob < jobs.length) deferred = true;
-  if (deferred) console.error("Messenger quote batch deferred to a retry");
-  if (storeUnavailable || deferred) return new Response(null, { status: 503 });
+  await Promise.all(jobs.map(runJob));
+  if (storeUnavailable) return new Response(null, { status: 503 });
   return new Response("EVENT_RECEIVED", { headers: { "Content-Type": "text/plain" } });
 }

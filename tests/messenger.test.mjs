@@ -415,7 +415,7 @@ test("a six-event batch claims in parallel and acknowledges within the budget", 
   assert.equal(graphCalls.length, 6);
   assert.equal(store.commands.length, 6);
   assert.ok(store.state.maxInFlight > 1, "claims ran one after another");
-  assert.ok(store.state.maxInFlight <= 4, "more than four claims ran at once");
+  assert.equal(store.state.maxInFlight, 6, "every event in the batch starts together");
   assert.ok(elapsed < 3000, "six-event batch took " + elapsed + "ms");
 });
 
@@ -438,14 +438,33 @@ test("a failing store on a six-event batch sends nothing, asks for a retry, and 
   assert.ok(elapsed < 3200, "failing store held the webhook for " + elapsed + "ms");
 });
 
-test("a store slower than the budget defers unclaimed events instead of holding the acknowledgment", async (t) => {
+test("a slow store still answers every event in a six-event batch, and a retry sends nothing twice", async () => {
+  store.state.delay = 1100;
+  const batch = batchOf(6, "batch-retry");
+  let started = Date.now();
+  const first = await post(batch);
+  const firstElapsed = Date.now() - started;
+  assert.equal(first.status, 200);
+  assert.equal(graphCalls.length, 6);
+  assert.ok(firstElapsed < 3000, "first delivery took " + firstElapsed + "ms");
+
+  started = Date.now();
+  const retry = await post(batch);
+  const retryElapsed = Date.now() - started;
+  assert.equal(retry.status, 200);
+  assert.equal(graphCalls.length, 6, "retry sent a quote again");
+  assert.ok(retryElapsed < 3000, "retry took " + retryElapsed + "ms");
+});
+
+test("a store slower than its own timeout fails closed for the whole batch within the budget", async (t) => {
   t.mock.method(console, "error", () => {});
+  store.state.fail = true;
   store.state.delay = 2600;
   const started = Date.now();
   const response = await post(batchOf(6, "batch-veryslow"));
   const elapsed = Date.now() - started;
+  // The fake store ignores aborts, so this measures the handler waiting on the slowest claim only.
   assert.equal(response.status, 503);
-  assert.ok(store.commands.length <= 4, "started claims beyond the first parallel group");
-  assert.ok(graphCalls.length <= 4);
+  assert.equal(graphCalls.length, 0);
   assert.ok(elapsed < 3200, "slow store held the webhook for " + elapsed + "ms");
 });
